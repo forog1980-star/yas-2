@@ -10,23 +10,44 @@ interface StickerGraphicProps {
   kind: StickerKind;
   size?: number;
   className?: string;
+  customLogoUrl?: string;
+  customVectorSvg?: string;
 }
 
 /**
- * Renders crisp React SVG pastry & bread decorative elements.
+ * Renders crisp React SVG & raster Yas brand emblems, Persian/English typography crests,
+ * and artisanal pastry & bread decorative elements.
  */
 export const StickerGraphic: React.FC<StickerGraphicProps> = ({
   kind,
   size = 44,
   className = '',
+  customLogoUrl,
+  customVectorSvg,
 }) => {
   const uid = useId().replace(/:/g, '');
-  const assetUrl = getStickerAssetUrl(kind);
+  const assetUrl = getStickerAssetUrl(kind, customLogoUrl);
 
   if (assetUrl) {
     return (
       <img
         src={assetUrl}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className={`rounded-full border border-[#C9963B]/75 bg-[#FDF3E4] object-cover select-none ${className}`}
+        style={className.includes('w-full') ? undefined : { width: size, height: size }}
+      />
+    );
+  }
+
+  if (kind === 'yas-logo-vector' && customVectorSvg?.trim()) {
+    const svgSrc = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+      customVectorSvg
+    )}`;
+    return (
+      <img
+        src={svgSrc}
         alt=""
         aria-hidden="true"
         draggable={false}
@@ -46,6 +67,138 @@ export const StickerGraphic: React.FC<StickerGraphicProps> = ({
       className={className}
       aria-hidden="true"
     >
+      {kind === 'yas-logo-vector' && (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-yv-gold`} x1="10" y1="8" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#F3D68A" />
+              <stop offset="50%" stopColor="#C9963B" />
+              <stop offset="100%" stopColor="#8A5A1A" />
+            </linearGradient>
+            <linearGradient id={`${uid}-yv-rose`} x1="25" y1="24" x2="96" y2="96" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FAA9C0" />
+              <stop offset="55%" stopColor="#E86A92" />
+              <stop offset="100%" stopColor="#A62D58" />
+            </linearGradient>
+            <linearGradient id={`${uid}-yv-cream`} x1="30" y1="30" x2="66" y2="62" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FFFDF8" />
+              <stop offset="100%" stopColor="#F1CFA0" />
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="51" fill="#FFF9EE" fillOpacity="0.96" stroke={`url(#${uid}-yv-gold)`} strokeWidth="2.8" />
+          <circle cx="60" cy="60" r="45.5" fill="none" stroke={`url(#${uid}-yv-gold)`} strokeWidth="1.3" strokeDasharray="2.1 2.7" />
+          <path d="M60 4 C62.5 8 63 11 60 15 C57 11 57.5 8 60 4 Z M54 11 C56.5 9.5 58.5 11 60 13 C61.5 11 63.5 9.5 66 11 C64 13.5 61.5 13.5 60 12.5 C58.5 13.5 56 13.5 54 11 Z" fill={`url(#${uid}-yv-gold)`} />
+          <path d="M60 116 C62.5 112 63 109 60 105 C57 109 57.5 112 60 116 Z M54 109 C56.5 110.5 58.5 109 60 107 C61.5 109 63.5 110.5 66 109 C64 106.5 61.5 106.5 60 107.5 C58.5 106.5 56 106.5 54 109 Z" fill={`url(#${uid}-yv-gold)`} />
+          <path d="M4 60 C8 57.5 11 57 15 60 C11 63 8 62.5 4 60 Z M11 54 C9.5 56.5 11 58.5 13 60 C11 61.5 9.5 63.5 11 66 C13.5 64 13.5 61.5 12.5 60 C13.5 58.5 13.5 56 11 54 Z" fill={`url(#${uid}-yv-gold)`} />
+          <path d="M116 60 C112 57.5 109 57 105 60 C109 63 112 62.5 116 60 Z M109 54 C110.5 56.5 109 58.5 107 60 C109 61.5 110.5 63.5 109 66 C106.5 64 106.5 61.5 107.5 60 C106.5 58.5 106.5 56 109 54 Z" fill={`url(#${uid}-yv-gold)`} />
+          <path d="M31 66 L36 82 C41 84 48 84 53 82 L57 65 L51 68 L44 65 L38 68 Z" fill={`url(#${uid}-yv-gold)`} stroke="#7E5015" strokeWidth="1.2" strokeLinejoin="round" />
+          <path d="M37 68 L39 82 M44 66 L44 83 M51 68 L49 82" stroke="#FFF4D1" strokeWidth="1.1" strokeOpacity="0.7" />
+          <path d="M27 61 C28 52 46 53 56 46 C61 42 60 39 58 37 C63 41 64 49 56 54 C46 60 33 58 27 61 Z" fill={`url(#${uid}-yv-cream)`} stroke="#9C6B23" strokeWidth="1.2" />
+          <path d="M31 53 C34 45 48 45 53 38 C55 35 50 32 47 30 C46 36 39 39 34 45 C31 48 31 51 31 53 Z" fill={`url(#${uid}-yv-rose)`} stroke="#8A5A1A" strokeWidth="1.2" />
+          <path d="M54 37 C49 33 48 29 51 28 C53 27 54 29 54 30 C54 29 55 27 57 28 C60 29 59 33 54 37 Z" fill={`url(#${uid}-yv-rose)`} stroke="#8A5A1A" strokeWidth="1.1" />
+          <path d="M54 29 C54 23 57 19 61 18" fill="none" stroke="#9A681D" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M56 26 C59 22 63 22 65 24 C62 27 59 28 56 26 Z" fill={`url(#${uid}-yv-gold)`} stroke="#7E5015" strokeWidth="0.9" />
+          <path d="M62 50 C59 60 44 63 32 63 C25 63 23 70 26 77 C30 87 43 91 53 86 C62 82 66 71 68 60 C72 60 77 56 80 48 C75 53 69 54 64 52 C63 63 60 77 51 82 C42 87 32 82 29 74 C27 69 30 66 35 66 C47 66 60 62 62 50 Z" fill={`url(#${uid}-yv-rose)`} stroke="#8A5A1A" strokeWidth="1.3" strokeLinejoin="round" />
+          <path d="M93 26 C87 34 84 52 83 71 C83 78 88 82 94 79 C98 77 101 72 102 68 C99 72 95 74 92 73 C89 72 88 67 89 58 C90 45 93 34 96 27 Z" fill={`url(#${uid}-yv-rose)`} stroke="#8A5A1A" strokeWidth="1.3" strokeLinejoin="round" />
+          <polygon points="85,84 89,88 85,92 81,88" fill={`url(#${uid}-yv-rose)`} stroke="#8A5A1A" strokeWidth="1.1" />
+          <polygon points="94,84 98,88 94,92 90,88" fill={`url(#${uid}-yv-rose)`} stroke="#8A5A1A" strokeWidth="1.1" />
+        </>
+      )}
+
+      {kind === 'yas-fa-wordmark' && (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-yf-bg`} x1="16" y1="12" x2="104" y2="108" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#8C2D52" />
+              <stop offset="100%" stopColor="#4A142B" />
+            </linearGradient>
+            <linearGradient id={`${uid}-yf-gold`} x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#F6DF98" />
+              <stop offset="50%" stopColor="#D4A143" />
+              <stop offset="100%" stopColor="#9A6A1E" />
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="52" fill={`url(#${uid}-yf-bg)`} stroke={`url(#${uid}-yf-gold)`} strokeWidth="3" />
+          <circle cx="60" cy="60" r="46" fill="none" stroke={`url(#${uid}-yf-gold)`} strokeWidth="1.1" strokeDasharray="2.4 2.4" strokeOpacity="0.85" />
+          <g transform="translate(60 24)" fill="#F7E4AC">
+            <ellipse cx="0" cy="-4.5" rx="2" ry="4" />
+            <ellipse cx="0" cy="-4.5" rx="2" ry="4" transform="rotate(72)" />
+            <ellipse cx="0" cy="-4.5" rx="2" ry="4" transform="rotate(144)" />
+            <ellipse cx="0" cy="-4.5" rx="2" ry="4" transform="rotate(216)" />
+            <ellipse cx="0" cy="-4.5" rx="2" ry="4" transform="rotate(288)" />
+            <circle cx="0" cy="0" r="2.2" fill="#F294B2" />
+          </g>
+          <path d="M28 34 Q60 28 92 34" fill="none" stroke={`url(#${uid}-yf-gold)`} strokeWidth="1.1" strokeOpacity="0.75" />
+          <text x="60" y="64" textAnchor="middle" fill="#FFF7E8" fontFamily="Lalezar, Vazirmatn, sans-serif" fontSize="34" fontWeight="400">
+            یاس
+          </text>
+          <rect x="26" y="74" width="68" height="17" rx="8.5" fill={`url(#${uid}-yf-gold)`} />
+          <text x="60" y="86" textAnchor="middle" fill="#4A142B" fontFamily="Vazirmatn, sans-serif" fontSize="10.5" fontWeight="800">
+            شیرینی یاس
+          </text>
+          <polygon points="60,96 63.5,99.5 60,103 56.5,99.5" fill="#F294B2" />
+        </>
+      )}
+
+      {kind === 'yas-en-crest' && (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-ye1-gold`} x1="12" y1="8" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#F5DC94" />
+              <stop offset="50%" stopColor="#C9963B" />
+              <stop offset="100%" stopColor="#8A5A1A" />
+            </linearGradient>
+            <linearGradient id={`${uid}-ye1-rose`} x1="30" y1="30" x2="90" y2="90" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#B03A64" />
+              <stop offset="100%" stopColor="#6B1B3B" />
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="52" fill="#FFF9F0" fillOpacity="0.97" stroke={`url(#${uid}-ye1-gold)`} strokeWidth="3" />
+          <circle cx="60" cy="60" r="46" fill="none" stroke={`url(#${uid}-ye1-gold)`} strokeWidth="1.1" />
+          <circle cx="60" cy="60" r="42" fill="none" stroke="#E8B8C8" strokeWidth="1" strokeDasharray="1.8 2.6" />
+          <path d="M60 15 C62.5 19.5 62.5 22.5 60 26 C57.5 22.5 57.5 19.5 60 15 Z M52.5 23 C55.5 21 58 22.5 60 25 C62 22.5 64.5 21 67.5 23 C65.5 26 62 26 60 24.8 C58 26 54.5 26 52.5 23 Z" fill={`url(#${uid}-ye1-gold)`} />
+          <line x1="25" y1="42" x2="95" y2="42" stroke={`url(#${uid}-ye1-gold)`} strokeWidth="0.9" strokeOpacity="0.7" />
+          <text x="60" y="69" textAnchor="middle" fill={`url(#${uid}-ye1-rose)`} fontFamily="Playfair Display, Georgia, serif" fontSize="33" fontWeight="700" letterSpacing="3.8">
+            YAS
+          </text>
+          <line x1="25" y1="77" x2="51" y2="77" stroke={`url(#${uid}-ye1-gold)`} strokeWidth="1" />
+          <polygon points="60,74 63,77 60,80 57,77" fill="#E86A92" />
+          <line x1="69" y1="77" x2="95" y2="77" stroke={`url(#${uid}-ye1-gold)`} strokeWidth="1" />
+          <text x="60" y="90" textAnchor="middle" fill="#8A5A1A" fontFamily="Playfair Display, Georgia, serif" fontSize="9.2" fontWeight="600" letterSpacing="2.8">
+            SWEETS
+          </text>
+          <path d="M60 102 C56.5 99 56 96 58 95 C59.2 94.4 60 95.5 60 96.3 C60 95.5 60.8 94.4 62 95 C64 96 63.5 99 60 102 Z" fill="#E86A92" />
+        </>
+      )}
+
+      {kind === 'yas-en-monogram' && (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-ye2-gold`} x1="14" y1="14" x2="106" y2="106" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#F3D68A" />
+              <stop offset="50%" stopColor="#C9963B" />
+              <stop offset="100%" stopColor="#8C5C1A" />
+            </linearGradient>
+          </defs>
+          <rect x="12" y="12" width="96" height="96" rx="22" fill="#FDF5F8" fillOpacity="0.96" stroke={`url(#${uid}-ye2-gold)`} strokeWidth="2.6" />
+          <rect x="18" y="18" width="84" height="84" rx="16" fill="none" stroke="#8C2D52" strokeOpacity="0.28" strokeWidth="1.1" />
+          <polygon points="60,15 63,18 60,21 57,18" fill={`url(#${uid}-ye2-gold)`} />
+          <polygon points="60,99 63,102 60,105 57,102" fill={`url(#${uid}-ye2-gold)`} />
+          <text x="60" y="79" textAnchor="middle" fill="#F2C8D7" fillOpacity="0.58" fontFamily="Playfair Display, Georgia, serif" fontStyle="italic" fontSize="72" fontWeight="600">
+            Y
+          </text>
+          <text x="60" y="65" textAnchor="middle" fill="#6F1F40" fontFamily="Playfair Display, Georgia, serif" fontSize="29" fontWeight="700" letterSpacing="4.2">
+            YAS
+          </text>
+          <line x1="28" y1="76" x2="50" y2="76" stroke={`url(#${uid}-ye2-gold)`} strokeWidth="1.2" />
+          <circle cx="60" cy="76" r="3.2" fill="#8C2D52" />
+          <line x1="70" y1="76" x2="92" y2="76" stroke={`url(#${uid}-ye2-gold)`} strokeWidth="1.2" />
+          <text x="60" y="92" textAnchor="middle" fill="#8A5A1A" fontFamily="Vazirmatn, sans-serif" fontSize="10.5" fontWeight="800">
+            شیرینی یاس
+          </text>
+        </>
+      )}
+
       {kind === 'cake-slice' && (
         <>
           <defs>
@@ -64,12 +217,12 @@ export const StickerGraphic: React.FC<StickerGraphicProps> = ({
           <path d="M26 67 L92 62 L92 69 L26 73 Z" fill="#FFFDF8" />
           <path d="M26 73 L92 69 L92 73 L26 77 Z" fill="#C44569" />
           <path d="M26 56 L66 36 L92 48 L26 56 Z" fill={`url(#${uid}-ck-cream)`} stroke="#6B4423" strokeWidth="2.2" strokeLinejoin="round" />
-          <circle cx="48" cy="49" r="2.2" fill="#6E9A44" />
-          <circle cx="59" cy="46" r="2" fill="#6E9A44" />
-          <circle cx="72" cy="45" r="2.1" fill="#6E9A44" />
+          <circle cx="48" cy="49" r="2.2" fill="#C48F36" />
+          <circle cx="59" cy="46" r="2" fill="#C48F36" />
+          <circle cx="72" cy="45" r="2.1" fill="#C48F36" />
           <circle cx="64" cy="33" r="8.5" fill="#C43B5E" stroke="#7A1D35" strokeWidth="2" />
           <circle cx="61" cy="30" r="2.2" fill="#F8A5B8" fillOpacity="0.75" />
-          <path d="M68 25 C73 21, 78 23, 75 29 C71 30, 68 28, 68 25 Z" fill="#2E7D32" stroke="#1B5E20" strokeWidth="1.3" />
+          <path d="M68 25 C73 21, 78 23, 75 29 C71 30, 68 28, 68 25 Z" fill="#C48F36" stroke="#8A5A1A" strokeWidth="1.3" />
         </>
       )}
 
@@ -77,14 +230,14 @@ export const StickerGraphic: React.FC<StickerGraphicProps> = ({
         <>
           <circle cx="60" cy="60" r="51" fill="#FFFDF8" fillOpacity="0.94" stroke="#DEC9A8" strokeWidth="2.2" />
           <g transform="translate(46 49) rotate(-14)">
-            <rect x="-24" y="-12" width="48" height="11" rx="5.5" fill="#D4A373" stroke="#6B4423" strokeWidth="2" />
-            <rect x="-22" y="-2" width="44" height="5" rx="2" fill="#FFF9EC" stroke="#6B4423" strokeWidth="1.4" />
-            <rect x="-24" y="2" width="48" height="10" rx="5" fill="#C28E5C" stroke="#6B4423" strokeWidth="2" />
+            <rect x="-24" y="-12" width="48" height="11" rx="5.5" fill="#F29DB6" stroke="#7A2847" strokeWidth="2" />
+            <rect x="-22" y="-2" width="44" height="5" rx="2" fill="#FFF9EC" stroke="#7A2847" strokeWidth="1.4" />
+            <rect x="-24" y="2" width="48" height="10" rx="5" fill="#DE799A" stroke="#7A2847" strokeWidth="2" />
           </g>
           <g transform="translate(69 72) rotate(10)">
-            <rect x="-25" y="-13" width="50" height="11.5" rx="5.8" fill="#E8B8A2" stroke="#7A4236" strokeWidth="2" />
-            <rect x="-23" y="-2" width="46" height="5.2" rx="2" fill="#FFF8EE" stroke="#7A4236" strokeWidth="1.4" />
-            <rect x="-25" y="2.5" width="50" height="10.5" rx="5.2" fill="#D99B82" stroke="#7A4236" strokeWidth="2" />
+            <rect x="-25" y="-13" width="50" height="11.5" rx="5.8" fill="#E9C37E" stroke="#7E521A" strokeWidth="2" />
+            <rect x="-23" y="-2" width="46" height="5.2" rx="2" fill="#FFF8EE" stroke="#7E521A" strokeWidth="1.4" />
+            <rect x="-25" y="2.5" width="50" height="10.5" rx="5.2" fill="#D5A65A" stroke="#7E521A" strokeWidth="2" />
             <path d="M-13 -8 C-5 -10, 5 -10, 13 -8" fill="none" stroke="#FFF4E4" strokeWidth="1.8" strokeLinecap="round" />
           </g>
         </>
@@ -140,7 +293,7 @@ export const StickerGraphic: React.FC<StickerGraphicProps> = ({
           <ellipse cx="75" cy="54" rx="4.2" ry="7.8" transform="rotate(42 75 54)" fill={`url(#${uid}-wh-grain)`} stroke="#754D14" strokeWidth="1.4" />
           <ellipse cx="70" cy="70" rx="4.2" ry="7.8" transform="rotate(46 70 70)" fill={`url(#${uid}-wh-grain)`} stroke="#754D14" strokeWidth="1.4" />
           <path d="M66 15 L69 9 M50 25 L46 18 M75 30 L81 24 M86 32 L92 26" stroke="#B68635" strokeWidth="1.4" strokeLinecap="round" />
-          <path d="M37 86 C45 83, 52 85, 57 90" fill="none" stroke="#B8794B" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M37 86 C45 83, 52 85, 57 90" fill="none" stroke="#8C2D52" strokeWidth="2.6" strokeLinecap="round" />
         </>
       )}
 
@@ -178,6 +331,8 @@ interface SlideStickersOverlayProps {
   slideNumber: 1 | 2 | 3;
   visible?: boolean;
   compact?: boolean;
+  customLogoUrl?: string;
+  customVectorSvg?: string;
 }
 
 export const SlideStickersOverlay: React.FC<SlideStickersOverlayProps> = ({
@@ -185,6 +340,8 @@ export const SlideStickersOverlay: React.FC<SlideStickersOverlayProps> = ({
   slideNumber,
   visible = true,
   compact = false,
+  customLogoUrl,
+  customVectorSvg,
 }) => {
   if (!visible || !stickers || stickers.length === 0) return null;
 
@@ -200,7 +357,7 @@ export const SlideStickersOverlay: React.FC<SlideStickersOverlayProps> = ({
     >
       {activeItems.map((sticker) => {
         const meta = getStickerMeta(sticker.kind);
-        const baseWidthPct = compact ? 18.5 : 20.5;
+        const baseWidthPct = compact ? 20 : 22;
         return (
           <div
             key={sticker.id}
@@ -220,6 +377,8 @@ export const SlideStickersOverlay: React.FC<SlideStickersOverlayProps> = ({
               kind={sticker.kind}
               size={120}
               className="h-full w-full"
+              customLogoUrl={customLogoUrl}
+              customVectorSvg={customVectorSvg}
             />
           </div>
         );

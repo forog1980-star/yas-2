@@ -3,39 +3,38 @@ import React from 'react';
 interface BrandEmblemProps {
   className?: string;
   size?: number;
+  logoUrl?: string;
 }
 
-export function getBrandEmblemAssetUrl(): string | null {
-  return null;
+export function getDefaultYasLogoUrl(): string {
+  const base = import.meta.env.BASE_URL || '/';
+  return `${base}assets/aistudio/Luxurious_Yas_Patisserie_Emblem_62db37d6.png`;
+}
+
+export function getBrandEmblemAssetUrl(customLogoUrl?: string): string {
+  const trimmed = customLogoUrl?.trim();
+  if (trimmed) return trimmed;
+  return getDefaultYasLogoUrl();
 }
 
 /**
- * Clean jasmine flower brand emblem for شیرینی یاس (will be replaced by official logo once provided).
+ * Official circular brand emblem for شیرینی یاس (supports custom user-uploaded logo override).
  */
 export const EmeraldGem: React.FC<BrandEmblemProps> = ({
   className = '',
   size = 20,
+  logoUrl,
 }) => {
+  const src = getBrandEmblemAssetUrl(logoUrl);
   return (
-    <svg
+    <img
+      src={src}
+      alt="نشان شیرینی یاس"
+      draggable={false}
       width={size}
       height={size}
-      viewBox="0 0 64 64"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      className={`inline-block shrink-0 select-none ${className}`}
+      className={`inline-block shrink-0 rounded-full object-cover select-none ${className}`}
       style={{ width: size, height: size }}
-    >
-      <circle cx="32" cy="32" r="30" fill="#FFFDF8" fillOpacity="0.92" stroke="#D4AF37" strokeWidth="2.5" />
-      <g fill="#B8794B" stroke="#7E4D29" strokeWidth="1.2">
-        <ellipse cx="32" cy="17" rx="5.5" ry="10" />
-        <ellipse cx="32" cy="17" rx="5.5" ry="10" transform="rotate(72 32 32)" />
-        <ellipse cx="32" cy="17" rx="5.5" ry="10" transform="rotate(144 32 32)" />
-        <ellipse cx="32" cy="17" rx="5.5" ry="10" transform="rotate(216 32 32)" />
-        <ellipse cx="32" cy="17" rx="5.5" ry="10" transform="rotate(288 32 32)" />
-      </g>
-      <circle cx="32" cy="32" r="5.2" fill="#F5D78E" stroke="#8F6321" strokeWidth="1.4" />
-    </svg>
+    />
   );
 };

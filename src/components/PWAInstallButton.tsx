@@ -50,10 +50,10 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
 
   const buttonClass =
     variant === 'header'
-      ? 'flex h-10 items-center gap-1.5 rounded-lg bg-[#B8794B] px-3 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#A1653A] whitespace-nowrap shrink-0 sm:px-3.5'
+      ? 'flex h-8 sm:h-9 items-center gap-1 rounded-lg bg-[#C48F36] px-2 text-[11px] font-bold text-white shadow-xs transition-colors hover:bg-[#A87624] whitespace-nowrap shrink-0 sm:gap-1.5 sm:px-3 sm:text-xs'
       : variant === 'mobile'
-      ? 'flex h-8 items-center gap-1.5 rounded-md bg-[#B8794B] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#A1653A] whitespace-nowrap shrink-0'
-      : 'flex h-8 items-center gap-1.5 rounded-lg bg-[#B8794B] px-3 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-[#A1653A] whitespace-nowrap shrink-0';
+      ? 'flex h-8 items-center gap-1.5 rounded-md bg-[#C48F36] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#A87624] whitespace-nowrap shrink-0'
+      : 'flex h-8 items-center gap-1.5 rounded-lg bg-[#C48F36] px-3 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-[#A87624] whitespace-nowrap shrink-0';
 
   const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
 
@@ -63,10 +63,11 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         type="button"
         onClick={() => void handleClick()}
         className={buttonClass}
+        title="نصب اپلیکیشن شیرینی یاس"
       >
         <Smartphone className="h-3.5 w-3.5 shrink-0" />
-        <span className="sm:hidden">نصب اپ</span>
-        <span className="hidden sm:inline">نصب اپ گوشی</span>
+        <span className="sm:hidden">نصب</span>
+        <span className="hidden sm:inline">نصب اپ</span>
       </button>
 
       {guideOpen && (
@@ -79,12 +80,12 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         >
           <div
             dir="rtl"
-            className="w-full max-w-[440px] overflow-hidden rounded-2xl border border-[#E5D8C7] bg-white shadow-2xl"
+            className="w-full max-w-[440px] overflow-hidden rounded-2xl border border-[#E6D5C8] bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between bg-[#174C3C] px-5 py-4 text-white">
+            <div className="flex items-center justify-between bg-[#8C2D52] px-5 py-4 text-white">
               <div className="flex items-center gap-2.5">
-                <Smartphone className="h-5 w-5 text-[#DCE8DF]" />
+                <Smartphone className="h-5 w-5 text-[#F6E2EA]" />
                 <div>
                   <h2 className="text-sm font-extrabold">
                     نصب اپلیکیشن شیرینی یاس
@@ -104,15 +105,15 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
               </button>
             </div>
 
-            <div className="space-y-4 p-5 text-xs leading-relaxed text-[#49382F]">
+            <div className="space-y-4 p-5 text-xs leading-relaxed text-[#4A2535]">
               {isIOS ? (
                 <>
                   {(iosBrowser === 'in-app' || isInIframe) && (
-                    <div className="space-y-2.5 rounded-xl border border-[#B8794B]/45 bg-[#FBF4EB] p-3.5">
-                      <p className="font-bold text-[#7E4D29]">
+                    <div className="space-y-2.5 rounded-xl border border-[#C48F36]/45 bg-[#FCF6EC] p-3.5">
+                      <p className="font-bold text-[#8A5A1A]">
                         مهم برای آیفون و آیپد:
                       </p>
-                      <p className="text-[11.5px] leading-6 text-[#49382F]">
+                      <p className="text-[11.5px] leading-6 text-[#4A2535]">
                         در مرورگرهای داخلی (تلگرام، واتساپ، اینستاگرام) یا قاب پیش‌نمایش، سیستم اپل گزینه نصب اپلیکیشن را نشان نمی‌دهد. ابتدا صفحه را مستقیماً در مرورگر{' '}
                         <strong>Safari</strong> باز کنید:
                       </p>
@@ -122,7 +123,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                             href={currentUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex h-9 items-center gap-1.5 rounded-lg bg-[#174C3C] px-3 text-[11px] font-bold text-white transition-colors hover:bg-[#113B2E] whitespace-nowrap"
+                            className="flex h-9 items-center gap-1.5 rounded-lg bg-[#8C2D52] px-3 text-[11px] font-bold text-white transition-colors hover:bg-[#702040] whitespace-nowrap"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
                             باز کردن صفحه مستقل
@@ -131,16 +132,16 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                         <button
                           type="button"
                           onClick={() => void handleCopyUrl()}
-                          className="flex h-9 items-center gap-1.5 rounded-lg border border-[#E5D8C7] bg-white px-3 text-[11px] font-semibold text-[#49382F] transition-colors hover:border-[#174C3C] whitespace-nowrap"
+                          className="flex h-9 items-center gap-1.5 rounded-lg border border-[#E6D5C8] bg-white px-3 text-[11px] font-semibold text-[#4A2535] transition-colors hover:border-[#8C2D52] whitespace-nowrap"
                         >
                           {copiedLink ? (
                             <>
-                              <Check className="h-3.5 w-3.5 text-[#174C3C]" />
+                              <Check className="h-3.5 w-3.5 text-[#8C2D52]" />
                               لینک کپی شد
                             </>
                           ) : (
                             <>
-                              <Copy className="h-3.5 w-3.5 text-[#174C3C]" />
+                              <Copy className="h-3.5 w-3.5 text-[#8C2D52]" />
                               کپی لینک برای Safari
                             </>
                           )}
@@ -150,43 +151,43 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                   )}
 
                   {iosBrowser === 'chrome' && !isInIframe && (
-                    <div className="space-y-2.5 rounded-xl border border-[#E5D8C7] bg-[#F5EBDD]/55 p-3.5">
-                      <p className="font-bold text-[#174C3C]">
+                    <div className="space-y-2.5 rounded-xl border border-[#E6D5C8] bg-[#FAF4EC]/75 p-3.5">
+                      <p className="font-bold text-[#8C2D52]">
                         نصب در کروم آیفون (Chrome iOS):
                       </p>
-                      <ol className="list-decimal space-y-1.5 pr-4 text-[#49382F]">
+                      <ol className="list-decimal space-y-1.5 pr-4 text-[#4A2535]">
                         <li>
                           در نوار آدرس بالای کروم روی آیکون{' '}
-                          <span className="inline-flex items-center gap-0.5 font-bold text-[#174C3C]">
+                          <span className="inline-flex items-center gap-0.5 font-bold text-[#8C2D52]">
                             <Share className="inline h-3.5 w-3.5" /> Share
                           </span>{' '}
                           بزنید.
                         </li>
                         <li>
                           گزینه{' '}
-                          <strong className="text-[#174C3C]">
+                          <strong className="text-[#8C2D52]">
                             Add to Home Screen
                           </strong>{' '}
                           را انتخاب کنید و روی <strong>Add</strong> بزنید.
                         </li>
                       </ol>
-                      <div className="flex items-center justify-between gap-2 border-t border-[#E8DED2] pt-2">
-                        <span className="text-[11px] text-[#897B6D]">
+                      <div className="flex items-center justify-between gap-2 border-t border-[#EADCD1] pt-2">
+                        <span className="text-[11px] text-[#856371]">
                           اگر گزینه نصب را ندیدید، لینک را در Safari باز کنید:
                         </span>
                         <button
                           type="button"
                           onClick={() => void handleCopyUrl()}
-                          className="flex h-8 shrink-0 items-center gap-1 rounded-md border border-[#E5D8C7] bg-white px-2.5 text-[11px] font-semibold text-[#49382F]"
+                          className="flex h-8 shrink-0 items-center gap-1 rounded-md border border-[#E6D5C8] bg-white px-2.5 text-[11px] font-semibold text-[#4A2535]"
                         >
                           {copiedLink ? (
                             <>
-                              <Check className="h-3 w-3 text-[#174C3C]" />
+                              <Check className="h-3 w-3 text-[#8C2D52]" />
                               کپی شد
                             </>
                           ) : (
                             <>
-                              <Copy className="h-3 w-3 text-[#174C3C]" />
+                              <Copy className="h-3 w-3 text-[#8C2D52]" />
                               کپی لینک
                             </>
                           )}
@@ -195,28 +196,28 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                     </div>
                   )}
 
-                  <div className="space-y-2.5 rounded-xl border border-[#E5D8C7] bg-[#F7F4EF] p-3.5">
-                    <p className="font-bold text-[#174C3C]">
+                  <div className="space-y-2.5 rounded-xl border border-[#E6D5C8] bg-[#FAF6F1] p-3.5">
+                    <p className="font-bold text-[#8C2D52]">
                       مراحل نصب در مرورگر Safari آیفون و آیپد:
                     </p>
-                    <ol className="list-decimal space-y-2 pr-4 text-[#49382F]">
+                    <ol className="list-decimal space-y-2 pr-4 text-[#4A2535]">
                       <li>
                         در نوار پایین (یا بالای آیپد) روی دکمه{' '}
-                        <span className="inline-flex items-center gap-1 rounded bg-[#DCE8DF] px-1.5 py-0.5 font-bold text-[#174C3C]">
+                        <span className="inline-flex items-center gap-1 rounded bg-[#F6E2EA] px-1.5 py-0.5 font-bold text-[#8C2D52]">
                           <Share className="inline h-3.5 w-3.5" /> Share
                         </span>{' '}
                         بزنید.
                       </li>
                       <li>
                         منو را به بالا بکشید و{' '}
-                        <span className="inline-flex items-center gap-1 rounded bg-[#DCE8DF] px-1.5 py-0.5 font-bold text-[#174C3C]">
+                        <span className="inline-flex items-center gap-1 rounded bg-[#F6E2EA] px-1.5 py-0.5 font-bold text-[#8C2D52]">
                           <PlusSquare className="inline h-3.5 w-3.5" /> Add to Home Screen
                         </span>{' '}
                         را انتخاب کنید.
                       </li>
                       <li>
                         مطمئن شوید کلید{' '}
-                        <strong className="text-[#174C3C]">
+                        <strong className="text-[#8C2D52]">
                           Open as Web App
                         </strong>{' '}
                         روشن است و در بالا روی <strong>Add</strong> بزنید.
@@ -225,24 +226,24 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                   </div>
                 </>
               ) : (
-                <div className="space-y-2.5 rounded-xl border border-[#E5D8C7] bg-[#F7F4EF] p-3.5">
-                  <p className="font-bold text-[#174C3C]">
+                <div className="space-y-2.5 rounded-xl border border-[#E6D5C8] bg-[#FAF6F1] p-3.5">
+                  <p className="font-bold text-[#8C2D52]">
                     نصب روی اندروید (Chrome) و کامپیوتر:
                   </p>
-                  <ol className="list-decimal space-y-1.5 pr-4 text-[#49382F]">
+                  <ol className="list-decimal space-y-1.5 pr-4 text-[#4A2535]">
                     <li>
                       برنامه را در مرورگر <strong>Google Chrome</strong> باز کنید.
                     </li>
                     <li>
                       در گوشی، روی منوی سه‌نقطه (⋮) بالا بزنید و گزینه{' '}
-                      <strong className="text-[#174C3C]">
+                      <strong className="text-[#8C2D52]">
                         Install app / Add to Home screen
                       </strong>{' '}
                       را انتخاب کنید.
                     </li>
                     <li>
                       در کامپیوتر، روی آیکون{' '}
-                      <span className="inline-flex items-center gap-0.5 font-bold text-[#174C3C]">
+                      <span className="inline-flex items-center gap-0.5 font-bold text-[#8C2D52]">
                         <Download className="inline h-3.5 w-3.5" /> نصب
                       </span>{' '}
                       در سمت راست نوار آدرس کروم کلیک کنید.
@@ -251,14 +252,14 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                 </div>
               )}
 
-              <p className="text-[11px] text-[#897B6D]">
+              <p className="text-[11px] text-[#856371]">
                 پس از نصب، آیکون «شیرینی یاس» روی صفحه اصلی گوشی اضافه می‌شود و برنامه به‌صورت تمام‌صفحه و بدون نوار مرورگر (و حتی در حالت آفلاین) اجرا می‌گردد.
               </p>
 
               <button
                 type="button"
                 onClick={() => setGuideOpen(false)}
-                className="h-9 w-full rounded-lg bg-[#174C3C] text-xs font-bold text-white transition-colors hover:bg-[#113B2E]"
+                className="h-9 w-full rounded-lg bg-[#8C2D52] text-xs font-bold text-white transition-colors hover:bg-[#702040]"
               >
                 متوجه شدم
               </button>

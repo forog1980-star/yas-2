@@ -122,7 +122,7 @@ export const StoryPlayerModal: React.FC<StoryPlayerModalProps> = ({
             <button
               type="button"
               onClick={() => onDownloadSlide(activeSlide)}
-              className="flex h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-xs font-bold text-[#174C3C] transition-colors hover:bg-[#DCE8DF] whitespace-nowrap shrink-0"
+              className="flex h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-xs font-bold text-[#8C2D52] transition-colors hover:bg-[#F6E2EA] whitespace-nowrap shrink-0"
             >
               <Download className="h-3.5 w-3.5" />
               دانلود اسلاید {toPersianDigits(activeSlide)}
@@ -204,7 +204,7 @@ export const StoryPlayerModal: React.FC<StoryPlayerModalProps> = ({
                 }}
                 className={`h-8 rounded-md px-3 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   activeSlide === idx
-                    ? 'bg-[#DCE8DF] text-[#174C3C]'
+                    ? 'bg-[#F6E2EA] text-[#8C2D52]'
                     : 'bg-white/10 text-white/80 hover:bg-white/20'
                 }`}
               >

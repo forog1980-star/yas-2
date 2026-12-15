@@ -23,11 +23,13 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: [
+          'favicon.ico',
           'icon.svg',
           'apple-touch-icon.png',
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
+          'assets/aistudio/Luxurious_Yas_Patisserie_Emblem_62db37d6.png',
         ],
         manifest: {
           id: base,
@@ -35,8 +37,8 @@ export default defineConfig(() => {
           short_name: 'شیرینی یاس',
           description:
             'طراحی سریع استوری سه‌اسلایده شیرینی و نان (معرفی، قیمت و لینک سفارش) با نورپردازی حرفه‌ای و خروجی استاندارد اینستاگرام',
-          theme_color: '#174C3C',
-          background_color: '#F5EBDD',
+          theme_color: '#8C2D52',
+          background_color: '#FAF4EC',
           display: 'standalone',
           dir: 'rtl',
           lang: 'fa',

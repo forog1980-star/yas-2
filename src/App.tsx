@@ -5,6 +5,7 @@ import {
   Download,
   Eye,
   Layers,
+  Maximize2,
   Menu,
   Play,
   RefreshCw,
@@ -13,6 +14,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import {
+  BAKERY_SUGGESTIONS,
   DEFAULT_CATEGORIES,
   DEFAULT_SLIDE_TRANSFORM,
   createBlankStoryProduct,
@@ -100,9 +102,9 @@ const SUGGESTIONS_STORAGE_KEY = 'bakery_story_suggestions_v2';
 const LEGACY_SUGGESTIONS_KEY = 'bakery_story_suggestions_v1';
 
 const DEFAULT_EXTRACTED_PALETTE: ExtractedPalette = {
-  dominant: '#174C3C',
-  secondary: '#B8794B',
-  swatches: ['#174C3C', '#B8794B', '#49382F', '#D4B996', '#897B6D'],
+  dominant: '#8C2D52',
+  secondary: '#C48F36',
+  swatches: ['#8C2D52', '#C48F36', '#E57A9B', '#4A2535', '#E8C5A0'],
 };
 
 const VALID_MOODS: ColorMood[] = ['contrast', 'soft', 'deep'];
@@ -139,13 +141,14 @@ function getInitialSuggestions(): BakerySuggestion[] {
     if (raw) {
       const parsed = JSON.parse(raw) as BakerySuggestion[];
       if (Array.isArray(parsed)) {
-        return parsed.filter((s) => s.isCustom && s.title?.trim());
+        const customOnly = parsed.filter((s) => s.isCustom && s.title?.trim());
+        return [...customOnly, ...BAKERY_SUGGESTIONS];
       }
     }
   } catch {
     // Ignore read errors
   }
-  return [];
+  return [...BAKERY_SUGGESTIONS];
 }
 
 function getInitialProduct(): StoryProduct {
@@ -199,12 +202,30 @@ function getInitialProduct(): StoryProduct {
           parsed.category === 'hot-drink' || parsed.category === 'cold-drink'
             ? 'cake'
             : parsed.category || 'cake';
+        const resolvedImg =
+          parsed.imageUrl && !parsed.imageUrl.startsWith('blob:')
+            ? resolvePresetImageUrl(parsed.imageUrl)
+            : '';
+        const migratedPrimary =
+          !resolvedImg &&
+          (!parsed.selectedColorHex ||
+            parsed.selectedColorHex.toUpperCase() === '#174C3C')
+            ? '#8C2D52'
+            : parsed.selectedColorHex || '#8C2D52';
+        const migratedSecondary =
+          !resolvedImg &&
+          (!parsed.secondaryColorHex ||
+            parsed.secondaryColorHex.toUpperCase() === '#B8794B')
+            ? '#C48F36'
+            : parsed.secondaryColorHex || '#C48F36';
 
         return {
           ...blank,
           ...parsed,
           shopName: migratedShopName,
           category: migratedCategory,
+          selectedColorHex: migratedPrimary,
+          secondaryColorHex: migratedSecondary,
           colorMood: mood,
           slideTransforms: transforms,
           slideGradients: gradients,
@@ -212,10 +233,7 @@ function getInitialProduct(): StoryProduct {
           stickers: cleanStickers,
           showSpecs: Boolean(parsed.showSpecs),
           showQrCode: Boolean(parsed.showQrCode),
-          imageUrl:
-            parsed.imageUrl && !parsed.imageUrl.startsWith('blob:')
-              ? resolvePresetImageUrl(parsed.imageUrl)
-              : '',
+          imageUrl: resolvedImg,
         };
       }
     }
@@ -494,6 +512,16 @@ export default function App() {
           product.imageUrl.startsWith('data:') && product.imageUrl.length > 750_000
             ? ''
             : product.imageUrl,
+        brandLogoUrl:
+          product.brandLogoUrl &&
+          product.brandLogoUrl.startsWith('data:') &&
+          product.brandLogoUrl.length > 450_000
+            ? ''
+            : product.brandLogoUrl,
+        brandLogoVectorSvg:
+          product.brandLogoVectorSvg && product.brandLogoVectorSvg.length > 250_000
+            ? ''
+            : product.brandLogoVectorSvg,
         slideImages: safeSlideImages,
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
@@ -594,7 +622,12 @@ export default function App() {
   );
 
   const handleNewStory = useCallback(() => {
-    setProduct(createBlankStoryProduct());
+    setProduct((prev) => ({
+      ...createBlankStoryProduct(),
+      shopName: prev.shopName || 'شیرینی یاس',
+      brandLogoUrl: prev.brandLogoUrl,
+      brandLogoVectorSvg: prev.brandLogoVectorSvg,
+    }));
     setExtractedPalette(DEFAULT_EXTRACTED_PALETTE);
     setActiveTab('intro');
     setActiveView('story');
@@ -802,20 +835,20 @@ export default function App() {
   ];
 
   return (
-    <div dir="rtl" className="flex min-h-screen flex-col bg-[#F5EBDD] text-[#49382F]">
-      {/* TOP BAR — Clean Single Bar with Brand, Single Back Button, Dropdown Menu, Install App & Download All */}
-      <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-2 border-b border-[#113B2E] bg-[#174C3C] px-3 text-white shadow-xs sm:gap-3 sm:px-5 lg:px-8">
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+    <div dir="rtl" className="flex min-h-screen flex-col bg-[#FAF4EC] text-[#4A2535]">
+      {/* TOP BAR — Full Brand Name Visible, Icon-Only Back Arrow, Settings, Install & Download All */}
+      <header className="sticky top-0 z-40 flex h-15 items-center justify-between gap-1.5 border-b border-[#702040] bg-[#8C2D52] px-2.5 text-white shadow-xs sm:h-16 sm:gap-3 sm:px-5 lg:px-8">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <button
             type="button"
             onClick={() => navigateToView('story')}
-            className="flex min-w-0 items-center gap-2 text-right transition-opacity hover:opacity-90"
+            className="flex shrink-0 items-center gap-1.5 text-right transition-opacity hover:opacity-90 sm:gap-2"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 shadow-xs">
-              <EmeraldGem size={26} />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#E9C877]/80 bg-[#FDF3E4] p-0.5 shadow-xs sm:h-10 sm:w-10">
+              <EmeraldGem size={32} logoUrl={product.brandLogoUrl} />
             </div>
-            <span className="truncate text-sm font-extrabold tracking-tight text-white sm:text-base whitespace-nowrap">
-              شیرینی یاس
+            <span className="text-[13.5px] font-extrabold tracking-tight text-white sm:text-base whitespace-nowrap">
+              {product.shopName || 'شیرینی یاس'}
             </span>
           </button>
 
@@ -823,16 +856,15 @@ export default function App() {
             type="button"
             onClick={handleGoBackStep}
             disabled={!canGoBack}
-            aria-label="بازگشت مرحله قبل"
-            className="flex h-8 shrink-0 items-center gap-1 rounded-lg border border-white/25 bg-white/10 px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40 sm:h-9 sm:text-xs whitespace-nowrap"
+            title="بازگشت به مرحله قبل"
+            aria-label="بازگشت به مرحله قبل"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-35 sm:h-9 sm:w-9"
           >
-            <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-            <span className="hidden sm:inline">بازگشت مرحله قبل</span>
-            <span className="sm:hidden">مرحله قبل</span>
+            <ArrowRight className="h-4 w-4 shrink-0" />
           </button>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           {/* Unified Navigation Dropdown Menu */}
           <div ref={menuRef} className="relative">
             <button
@@ -840,17 +872,16 @@ export default function App() {
               onClick={() => setMenuOpen((v) => !v)}
               aria-expanded={menuOpen}
               aria-haspopup="menu"
-              className={`flex h-9 items-center gap-1 rounded-lg border px-2.5 text-[11px] font-semibold transition-colors sm:h-10 sm:gap-1.5 sm:px-3 sm:text-xs whitespace-nowrap ${
+              className={`flex h-8 items-center gap-1 rounded-lg border px-2 text-[11px] font-semibold transition-colors sm:h-9 sm:gap-1.5 sm:px-3 sm:text-xs whitespace-nowrap ${
                 menuOpen
-                  ? 'border-white bg-white text-[#174C3C]'
+                  ? 'border-white bg-white text-[#8C2D52]'
                   : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
               }`}
             >
               <Menu className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden sm:inline">منو و تنظیمات</span>
-              <span className="sm:hidden">منو</span>
+              <span>تنظیمات</span>
               <ChevronDown
-                className={`h-3.5 w-3.5 shrink-0 transition-transform ${
+                className={`h-3 w-3 shrink-0 transition-transform ${
                   menuOpen ? 'rotate-180' : ''
                 }`}
               />
@@ -859,7 +890,7 @@ export default function App() {
             {menuOpen && (
               <div
                 role="menu"
-                className="absolute left-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-xl border border-[#E5D8C7] bg-white py-1.5 text-[#49382F] shadow-xl"
+                className="absolute left-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-xl border border-[#E6D5C8] bg-white py-1.5 text-[#4A2535] shadow-xl"
               >
                 <button
                   type="button"
@@ -870,11 +901,11 @@ export default function App() {
                   }}
                   className={`flex w-full items-center gap-2.5 px-3.5 py-2.5 text-right text-xs font-semibold transition-colors ${
                     activeView === 'story'
-                      ? 'bg-[#DCE8DF] text-[#174C3C]'
-                      : 'hover:bg-[#F5EBDD]'
+                      ? 'bg-[#F6E2EA] text-[#8C2D52]'
+                      : 'hover:bg-[#FAF4EC]'
                   }`}
                 >
-                  <Sparkles className="h-4 w-4 shrink-0 text-[#174C3C]" />
+                  <Sparkles className="h-4 w-4 shrink-0 text-[#8C2D52]" />
                   <span>صفحه اصلی استوری‌ساز</span>
                 </button>
 
@@ -887,12 +918,12 @@ export default function App() {
                   }}
                   className={`flex w-full items-center gap-2.5 px-3.5 py-2.5 text-right text-xs font-semibold transition-colors ${
                     activeView === 'image-settings'
-                      ? 'bg-[#DCE8DF] text-[#174C3C]'
-                      : 'hover:bg-[#F5EBDD]'
+                      ? 'bg-[#F6E2EA] text-[#8C2D52]'
+                      : 'hover:bg-[#FAF4EC]'
                   }`}
                 >
-                  <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#174C3C]" />
-                  <span>تنظیمات تصویر، قاب و نور</span>
+                  <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#8C2D52]" />
+                  <span>تنظیمات تصویر، لوگو و وکتور</span>
                 </button>
 
                 <button
@@ -902,9 +933,9 @@ export default function App() {
                     setMenuOpen(false);
                     openStoryPlayer(1);
                   }}
-                  className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-right text-xs font-semibold transition-colors hover:bg-[#F5EBDD]"
+                  className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-right text-xs font-semibold transition-colors hover:bg-[#FAF4EC]"
                 >
-                  <Play className="h-4 w-4 shrink-0 text-[#B8794B]" />
+                  <Play className="h-4 w-4 shrink-0 text-[#C48F36]" />
                   <span>پخش خودکار استوری</span>
                 </button>
 
@@ -915,9 +946,9 @@ export default function App() {
                     setMenuOpen(false);
                     openSuggestionsDrawer();
                   }}
-                  className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-right text-xs font-semibold transition-colors hover:bg-[#F5EBDD]"
+                  className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-right text-xs font-semibold transition-colors hover:bg-[#FAF4EC]"
                 >
-                  <Eye className="h-4 w-4 shrink-0 text-[#174C3C]" />
+                  <Eye className="h-4 w-4 shrink-0 text-[#8C2D52]" />
                   <span>پیشنهاد محتوا و محصولات</span>
                 </button>
 
@@ -928,13 +959,13 @@ export default function App() {
                     setMenuOpen(false);
                     openLayersDrawer();
                   }}
-                  className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-right text-xs font-semibold transition-colors hover:bg-[#F5EBDD]"
+                  className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-right text-xs font-semibold transition-colors hover:bg-[#FAF4EC]"
                 >
-                  <Layers className="h-4 w-4 shrink-0 text-[#174C3C]" />
+                  <Layers className="h-4 w-4 shrink-0 text-[#8C2D52]" />
                   <span>ویرایشگر لایه‌ها و خروجی SVG</span>
                 </button>
 
-                <div className="my-1 border-t border-[#E8DED2]" />
+                <div className="my-1 border-t border-[#EADCD1]" />
 
                 <button
                   type="button"
@@ -943,9 +974,9 @@ export default function App() {
                     setMenuOpen(false);
                     handleNewStory();
                   }}
-                  className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-right text-xs font-semibold text-[#7E4D29] transition-colors hover:bg-[#F5EBDD]"
+                  className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-right text-xs font-semibold text-[#8A5A1A] transition-colors hover:bg-[#FAF4EC]"
                 >
-                  <RotateCcw className="h-4 w-4 shrink-0 text-[#B8794B]" />
+                  <RotateCcw className="h-4 w-4 shrink-0 text-[#C48F36]" />
                   <span>اسلاید جدید (به‌روزرسانی و صفر کردن)</span>
                 </button>
               </div>
@@ -958,17 +989,10 @@ export default function App() {
             type="button"
             onClick={handleDownloadAll}
             disabled={downloadingTarget !== null}
-            className="flex h-9 items-center gap-1.5 rounded-lg bg-white px-2.5 text-[11px] font-bold text-[#174C3C] shadow-xs transition-colors hover:bg-[#DCE8DF] disabled:opacity-60 sm:h-10 sm:gap-2 sm:px-4 sm:text-xs whitespace-nowrap shrink-0"
+            className="flex h-8 items-center gap-1 rounded-lg bg-white px-2 text-[11px] font-bold text-[#8C2D52] shadow-xs transition-colors hover:bg-[#F6E2EA] disabled:opacity-60 sm:h-9 sm:gap-1.5 sm:px-3.5 sm:text-xs whitespace-nowrap shrink-0"
           >
             <Download className="h-3.5 w-3.5 shrink-0" />
-            {downloadingTarget === 'all' ? (
-              'در حال ساخت...'
-            ) : (
-              <>
-                <span className="hidden sm:inline">دانلود هر ۳ اسلاید</span>
-                <span className="sm:hidden">دانلود ۳ اسلاید</span>
-              </>
-            )}
+            <span>{downloadingTarget === 'all' ? 'در حال ساخت...' : 'دانلود کل'}</span>
           </button>
         </div>
       </header>
@@ -1012,13 +1036,13 @@ export default function App() {
           <section className="flex min-h-0 flex-1 flex-col justify-between overflow-y-auto px-5 py-4 lg:overflow-hidden lg:px-7 xl:px-9">
             <div
               id="presets"
-              className="mb-3 flex shrink-0 flex-col gap-3 border-b border-[#E8DED2] pb-3.5 sm:flex-row sm:items-center sm:justify-between"
+              className="mb-3 flex shrink-0 flex-col gap-3 border-b border-[#EADCD1] pb-3.5 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="min-w-0">
-                <h1 className="text-base font-extrabold tracking-tight text-[#49382F] text-balance sm:text-lg">
+                <h1 className="text-base font-extrabold tracking-tight text-[#4A2535] text-balance sm:text-lg">
                   استوری سه‌اسلایده محصول
                 </h1>
-                <p className="mt-0.5 text-[11px] text-[#897B6D]">
+                <p className="mt-0.5 text-[11px] text-[#856371]">
                   با بارگذاری اولین عکس، پس‌زمینه اسلایدها خودکار با رنگ تصویر هماهنگ می‌شود · پس از آن می‌توانید هر تغییری اعمال کنید
                 </p>
               </div>
@@ -1026,7 +1050,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleNewStory}
-                className="flex h-8 shrink-0 items-center gap-1.5 self-start rounded-lg bg-[#B8794B] px-3 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#9F6439] sm:self-auto whitespace-nowrap"
+                className="flex h-8 shrink-0 items-center gap-1.5 self-start rounded-lg bg-[#C48F36] px-3 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#A87624] sm:self-auto whitespace-nowrap"
               >
                 <RefreshCw className="h-3.5 w-3.5 shrink-0" />
                 <span>شروع اسلاید جدید (رفرش)</span>
@@ -1035,39 +1059,76 @@ export default function App() {
 
             <div className="flex min-h-0 flex-1 items-center justify-center py-1">
               <div className="grid w-full max-w-[1040px] grid-cols-1 gap-5 sm:grid-cols-3 lg:gap-6">
-                {slideMeta.map((slide) => (
+                {slideMeta.map((slide) => {
+                  const isFullFrame = Boolean(
+                    product.slideTransforms?.[slide.num]?.fullFrame
+                  );
+                  return (
                   <div key={slide.num} className="flex flex-col items-center gap-2.5">
                     <div className="w-full max-w-[min(290px,calc((100dvh-18rem)*9/16))] min-w-[145px] space-y-2.5">
-                      <div className="flex items-center justify-between gap-2 px-0.5">
+                      <div className="flex items-center justify-between gap-1.5 px-0.5">
                         <button
                           type="button"
                           onClick={() => navigateToTab(slide.tab)}
-                          className="min-w-0 text-right transition-colors hover:text-[#174C3C]"
+                          className="min-w-0 text-right transition-colors hover:text-[#8C2D52]"
                         >
-                          <span className="block truncate text-xs font-bold text-[#49382F]">
+                          <span className="block truncate text-xs font-bold text-[#4A2535]">
                             {slide.title}
                           </span>
-                          <span className="block truncate text-[10.5px] text-[#897B6D]">
-                            {slide.role}
+                          <span className="block truncate text-[10.5px] text-[#856371]">
+                            {isFullFrame ? 'عکس تمام‌صفحه با سایه متن' : slide.role}
                           </span>
                         </button>
 
-                        <button
-                          type="button"
-                          onClick={() => openSinglePreview(slide.num)}
-                          className="flex h-8 items-center gap-1 rounded-md border border-[#E5D8C7] bg-white px-2 text-[11px] font-semibold text-[#49382F] transition-colors hover:border-[#B8794B] hover:text-[#174C3C] whitespace-nowrap shrink-0"
-                        >
-                          <Eye className="h-3.5 w-3.5 text-[#174C3C]" />
-                          پیش‌نمایش
-                        </button>
+                        <div className="flex shrink-0 items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setProduct((prev) => {
+                                const curT = resolveSlideTransform(
+                                  prev.slideTransforms?.[slide.num]
+                                );
+                                return {
+                                  ...prev,
+                                  slideTransforms: {
+                                    ...prev.slideTransforms,
+                                    [slide.num]: {
+                                      ...curT,
+                                      fullFrame: !curT.fullFrame,
+                                    },
+                                  },
+                                };
+                              })
+                            }
+                            title="تغییر حالت عکس تمام‌صفحه (فول‌فریم بدون قاب)"
+                            className={`flex h-7 items-center gap-1 rounded-md border px-1.5 text-[10.5px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                              isFullFrame
+                                ? 'border-[#8C2D52] bg-[#8C2D52] text-white'
+                                : 'border-[#E6D5C8] bg-white text-[#4A2535] hover:border-[#C48F36] hover:text-[#8C2D52]'
+                            }`}
+                          >
+                            <Maximize2 className="h-3 w-3 shrink-0" />
+                            <span>فول‌فریم</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => openSinglePreview(slide.num)}
+                            aria-label={`پیش‌نمایش اسلاید ${toPersianDigits(slide.num)}`}
+                            title="پیش‌نمایش بزرگ"
+                            className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E6D5C8] bg-white text-[#8C2D52] transition-colors hover:border-[#C48F36] hover:bg-[#F6E2EA]/50 shrink-0"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       </div>
 
                       <div
                         onClick={() => navigateToTab(slide.tab)}
                         className={`group w-full cursor-pointer overflow-hidden rounded-[20px] shadow-sm ring-1 transition-all duration-150 ${
                           activeTab === slide.tab
-                            ? 'ring-2 ring-[#174C3C] ring-offset-2 ring-offset-[#F5EBDD]'
-                            : 'ring-[#49382F]/12 hover:ring-[#B8794B]'
+                            ? 'ring-2 ring-[#8C2D52] ring-offset-2 ring-offset-[#FAF4EC]'
+                            : 'ring-[#4A2535]/12 hover:ring-[#C48F36]'
                         }`}
                       >
                         <ResponsiveSlideFrame
@@ -1081,20 +1142,21 @@ export default function App() {
                         type="button"
                         onClick={() => handleDownloadSingle(slide.num)}
                         disabled={downloadingTarget !== null}
-                        className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-[#E5D8C7] bg-white px-3 text-xs font-semibold text-[#49382F] transition-colors hover:border-[#174C3C] hover:bg-[#DCE8DF]/60 hover:text-[#174C3C] disabled:opacity-50 whitespace-nowrap"
+                        className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-[#E6D5C8] bg-white px-3 text-xs font-semibold text-[#4A2535] transition-colors hover:border-[#8C2D52] hover:bg-[#F6E2EA]/60 hover:text-[#8C2D52] disabled:opacity-50 whitespace-nowrap"
                       >
-                        <Download className="h-3.5 w-3.5 text-[#174C3C]" />
+                        <Download className="h-3.5 w-3.5 text-[#8C2D52]" />
                         {downloadingTarget === slide.num
                           ? 'در حال ذخیره...'
                           : `دانلود اسلاید ${toPersianDigits(slide.num)} (PNG)`}
                       </button>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
-            <div className="mt-3 flex shrink-0 items-center gap-2 border-t border-[#E8DED2] pt-3 text-xs text-[#897B6D]">
+            <div className="mt-3 flex shrink-0 items-center gap-2 border-t border-[#EADCD1] pt-3 text-xs text-[#856371]">
               <span
                 className="inline-block h-3.5 w-3.5 rounded-sm border border-black/15"
                 style={{ backgroundColor: storyPalette.slide1.bgStart }}
@@ -1122,7 +1184,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 left-5 z-50 rounded-lg bg-[#174C3C] px-4 py-2.5 text-xs font-semibold text-white shadow-lg"
+          className="fixed bottom-5 left-5 z-50 rounded-lg bg-[#8C2D52] px-4 py-2.5 text-xs font-semibold text-white shadow-lg"
         >
           {feedbackMessage}
         </div>

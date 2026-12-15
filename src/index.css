@@ -3,20 +3,20 @@
 @layer base {
   :root {
     font-family: "Vazirmatn", system-ui, -apple-system, sans-serif;
-    --ui-bg: #F5EBDD;
+    --ui-bg: #FAF4EC;
     --ui-surface: #FFFFFF;
-    --ui-sidebar: #EDE2D2;
-    --ui-topbar: #174C3C;
-    --ui-primary: #174C3C;
-    --ui-primary-hover: #113B2E;
-    --ui-secondary: #B8794B;
-    --ui-secondary-strong: #A1653A;
-    --ui-text: #49382F;
-    --ui-muted: #897B6D;
-    --ui-input-border: #E5D8C7;
-    --ui-active-bg: #DCE8DF;
-    --ui-divider: #E8DED2;
-    --ui-track: #E3D5C3;
+    --ui-sidebar: #F3E9DF;
+    --ui-topbar: #8C2D52;
+    --ui-primary: #8C2D52;
+    --ui-primary-hover: #702040;
+    --ui-secondary: #C48F36;
+    --ui-secondary-strong: #A87624;
+    --ui-text: #4A2535;
+    --ui-muted: #856371;
+    --ui-input-border: #E6D5C8;
+    --ui-active-bg: #F6E2EA;
+    --ui-divider: #EADCD1;
+    --ui-track: #E8D8CC;
   }
 
   body {
@@ -31,11 +31,15 @@
   font-family: "Lalezar", "Vazirmatn", system-ui, sans-serif;
 }
 
+.font-display-en {
+  font-family: "Playfair Display", Georgia, serif;
+}
+
 .tabular-fa {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle custom scrollbars matching Emerald & Warm Gray palette */
+/* Subtle custom scrollbars matching Yas Berry-Rose & Antique Gold palette */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -46,12 +50,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(73, 56, 47, 0.18);
+  background: rgba(74, 37, 53, 0.18);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(23, 76, 60, 0.35);
+  background: rgba(140, 45, 82, 0.36);
 }
 
 @media (prefers-reduced-motion: reduce) {

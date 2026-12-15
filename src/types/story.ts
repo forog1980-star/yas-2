@@ -44,6 +44,11 @@ export interface SlideGradientConfig {
 export type SlideGradientMap = Record<1 | 2 | 3, SlideGradientConfig>;
 
 export type StickerKind =
+  | 'yas-logo'
+  | 'yas-logo-vector'
+  | 'yas-fa-wordmark'
+  | 'yas-en-crest'
+  | 'yas-en-monogram'
   | 'cake-slice'
   | 'macaron-pair'
   | 'croissant'
@@ -59,7 +64,7 @@ export interface DecorativeStickerItem {
   slides: StickerSlideScope;
   x: number; // 8 to 92 (% from left)
   y: number; // 8 to 92 (% from top)
-  scale: number; // 0.55 to 1.8
+  scale: number; // 0.4 to 4.0
   rotation: number; // -45 to 45 deg
   opacity: number; // 20 to 100 (%)
 }
@@ -83,6 +88,7 @@ export interface SlideImageTransform {
   shadowOffsetY: number; // -18 to 32
   photoShape?: PhotoShape;
   photoBorder?: PhotoBorderStyle;
+  fullFrame?: boolean;
 }
 
 export type SlideTransformMap = Record<1 | 2 | 3, SlideImageTransform>;
@@ -117,6 +123,8 @@ export interface StoryProduct {
   shopName: string;
   shopHandle: string;
   deliveryNote: string;
+  brandLogoUrl?: string;
+  brandLogoVectorSvg?: string;
   showBrandSignature: boolean;
   showEmeraldGem: boolean;
   brandPosition: BrandPosition;

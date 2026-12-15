@@ -203,20 +203,8 @@ function strokePhotoBoxBorder(
   ctx.restore();
 }
 
-function drawPolygon(
-  ctx: CanvasRenderingContext2D,
-  points: Array<[number, number]>
-) {
-  ctx.beginPath();
-  points.forEach(([x, y], i) => {
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  });
-  ctx.closePath();
-}
-
 /**
- * Draws the clean jasmine flower emblem on Canvas 2D when no raster brand emblem asset is set.
+ * Fallback geometric emblem on Canvas 2D if brand image fails to load.
  */
 function drawYasEmblem(
   ctx: CanvasRenderingContext2D,
@@ -318,7 +306,7 @@ function drawBrandSignature(
     ctx.stroke();
   }
 
-  // In RTL, emerald gem sits on the right side of the lockup, brand text to its left
+  // In RTL, brand emblem sits on the right side of the lockup, brand text to its left
   if (showGem) {
     const gemCenterX = showName ? rightEdge - gemWidth / 2 : centerX;
     if (gemImg) {
@@ -326,6 +314,10 @@ function drawBrandSignature(
       ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
       ctx.shadowBlur = 8;
       ctx.shadowOffsetY = 2;
+      ctx.beginPath();
+      ctx.arc(gemCenterX, centerY, gemWidth / 2, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
       ctx.drawImage(
         gemImg,
         gemCenterX - gemWidth / 2,
@@ -334,6 +326,14 @@ function drawBrandSignature(
         gemWidth
       );
       ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(gemCenterX, centerY, gemWidth / 2, 0, Math.PI * 2);
+      ctx.strokeStyle = '#C9963B';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
     } else {
       drawYasEmblem(ctx, gemCenterX, centerY, gemWidth);
     }
@@ -341,6 +341,106 @@ function drawBrandSignature(
 
   if (showName) {
     ctx.fillStyle = theme.textPrimary;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    const textCenterX = showGem ? leftEdge + textWidth / 2 : centerX;
+    ctx.fillText(label, textCenterX, centerY + 2);
+  }
+
+  ctx.restore();
+}
+
+function drawFullFrameBrandLockup(
+  ctx: CanvasRenderingContext2D,
+  product: StoryProduct,
+  centerY: number,
+  gemImg: HTMLImageElement | null
+) {
+  const showName = product.showBrandSignature;
+  const showGem = product.showEmeraldGem;
+  if (!showName && !showGem) return;
+
+  ctx.save();
+  ctx.direction = 'rtl';
+  ctx.font = '800 36px Vazirmatn, sans-serif';
+  const label = product.shopName || 'شیرینی یاس';
+  const textWidth = showName ? ctx.measureText(label).width : 0;
+  const gemWidth = showGem ? 62 : 0;
+  const gap = showName && showGem ? 18 : 0;
+  const totalWidth = textWidth + gemWidth + gap;
+
+  const centerX = STORY_WIDTH / 2;
+  const leftEdge = centerX - totalWidth / 2;
+  const rightEdge = centerX + totalWidth / 2;
+  const lineMargin = 28;
+  const outerPad = 86;
+
+  if (leftEdge - lineMargin > outerPad) {
+    const gradL = ctx.createLinearGradient(outerPad, centerY, leftEdge - lineMargin, centerY);
+    gradL.addColorStop(0, 'rgba(244, 212, 132, 0)');
+    gradL.addColorStop(1, 'rgba(244, 212, 132, 0.72)');
+    ctx.strokeStyle = gradL;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(outerPad, centerY);
+    ctx.lineTo(leftEdge - lineMargin, centerY);
+    ctx.stroke();
+  }
+
+  if (STORY_WIDTH - outerPad > rightEdge + lineMargin) {
+    const gradR = ctx.createLinearGradient(
+      rightEdge + lineMargin,
+      centerY,
+      STORY_WIDTH - outerPad,
+      centerY
+    );
+    gradR.addColorStop(0, 'rgba(244, 212, 132, 0.72)');
+    gradR.addColorStop(1, 'rgba(244, 212, 132, 0)');
+    ctx.strokeStyle = gradR;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(rightEdge + lineMargin, centerY);
+    ctx.lineTo(STORY_WIDTH - outerPad, centerY);
+    ctx.stroke();
+  }
+
+  if (showGem) {
+    const gemCenterX = showName ? rightEdge - gemWidth / 2 : centerX;
+    if (gemImg) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 4;
+      ctx.beginPath();
+      ctx.arc(gemCenterX, centerY, gemWidth / 2, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(
+        gemImg,
+        gemCenterX - gemWidth / 2,
+        centerY - gemWidth / 2,
+        gemWidth,
+        gemWidth
+      );
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(gemCenterX, centerY, gemWidth / 2, 0, Math.PI * 2);
+      ctx.strokeStyle = '#F4D484';
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      drawYasEmblem(ctx, gemCenterX, centerY, gemWidth);
+    }
+  }
+
+  if (showName) {
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 4;
+    ctx.fillStyle = '#FFFFFF';
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
     const textCenterX = showGem ? leftEdge + textWidth / 2 : centerX;
@@ -638,7 +738,7 @@ export async function renderSlideToCanvas(
   if (!ctx) throw new Error('Canvas 2D context unavailable');
 
   const slideImageSrc = getSlideImageUrl(product, slideNumber);
-  const emblemUrl = getBrandEmblemAssetUrl();
+  const emblemUrl = getBrandEmblemAssetUrl(product.brandLogoUrl);
   const [productImg, gemImg] = await Promise.all([
     loadImage(slideImageSrc),
     product.showEmeraldGem && emblemUrl ? loadImage(emblemUrl) : Promise.resolve(null),
@@ -672,10 +772,329 @@ export async function renderSlideToCanvas(
     return canvas;
   }
 
+  const isFullFrame = Boolean(t.fullFrame) && !onlyPhotoVisible;
   const frameStyle: StoryFrameStyle = product.storyFrameStyle ?? 'single';
   const photoShape: PhotoShape = t.photoShape ?? 'auto';
   const photoBorder: PhotoBorderStyle = t.photoBorder ?? 'thin';
 
+  if (isFullFrame) {
+    // Full-bleed background fallback + full-canvas photo
+    drawBackgroundAndFrame(ctx, theme, { ...visibility, frame: false }, 'none');
+    if (visibility.photo && productImg) {
+      drawCoverImage(ctx, productImg, 0, 0, STORY_WIDTH, STORY_HEIGHT, 0, t);
+    }
+
+    // Smooth dark bottom gradient shadow scrim
+    const scrimTop = Math.round(STORY_HEIGHT * 0.38);
+    const scrim = ctx.createLinearGradient(0, STORY_HEIGHT, 0, scrimTop);
+    scrim.addColorStop(0, 'rgba(16, 7, 11, 0.90)');
+    scrim.addColorStop(0.36, 'rgba(16, 7, 11, 0.66)');
+    scrim.addColorStop(0.68, 'rgba(16, 7, 11, 0.24)');
+    scrim.addColorStop(1, 'rgba(16, 7, 11, 0)');
+    ctx.fillStyle = scrim;
+    ctx.fillRect(0, scrimTop, STORY_WIDTH, STORY_HEIGHT - scrimTop);
+
+    const brandCenterY = STORY_HEIGHT - 148;
+    const contentBottomY = showBrandBlock ? brandCenterY - 78 : STORY_HEIGHT - 140;
+
+    // FULL-FRAME SLIDE 1
+    if (slideNumber === 1) {
+      if (visibility.text && product.name.trim()) {
+        ctx.save();
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.82)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 6;
+        ctx.font =
+          product.visualStyle === 'bold'
+            ? '400 94px Lalezar, Vazirmatn, sans-serif'
+            : '800 72px Vazirmatn, sans-serif';
+        const lines = wrapLines(ctx, product.name, STORY_WIDTH - 170, 2);
+        const lineH = product.visualStyle === 'bold' ? 102 : 92;
+        lines.forEach((line, idx) => {
+          const y = contentBottomY - (lines.length - 1 - idx) * lineH;
+          ctx.fillText(line, STORY_WIDTH / 2, y);
+        });
+        ctx.restore();
+      }
+      if (showBrandBlock) {
+        drawFullFrameBrandLockup(ctx, product, brandCenterY, gemImg);
+      }
+    }
+
+    // FULL-FRAME SLIDE 2
+    if (slideNumber === 2) {
+      const validSpecs = product.showSpecs
+        ? product.specs.filter((s) => s.label.trim() || s.value.trim()).slice(0, 4)
+        : [];
+      const specsH = validSpecs.length > 0 ? validSpecs.length * 64 + 36 : 0;
+      const hasPriceNote = Boolean(product.priceNote.trim());
+      const discountPct = calculateDiscountPercent(product.price, product.originalPrice);
+      const priceBoxH = hasPriceNote ? 350 : 308;
+      let cursorBottom = contentBottomY;
+
+      if (visibility.priceOrButton && validSpecs.length > 0) {
+        const specsTop = cursorBottom - specsH;
+        ctx.save();
+        ctx.fillStyle = 'rgba(16, 7, 11, 0.48)';
+        drawRoundedRect(ctx, 86, specsTop, STORY_WIDTH - 172, specsH, 26);
+        ctx.fill();
+        ctx.direction = 'rtl';
+        ctx.textBaseline = 'middle';
+        validSpecs.forEach((spec, idx) => {
+          const rowY = specsTop + 18 + idx * 64;
+          if (idx > 0) {
+            ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(116, rowY);
+            ctx.lineTo(STORY_WIDTH - 116, rowY);
+            ctx.stroke();
+          }
+          ctx.textAlign = 'right';
+          ctx.fillStyle = 'rgba(255,255,255,0.78)';
+          ctx.font = '500 26px Vazirmatn, sans-serif';
+          ctx.fillText(spec.label || 'ویژگی', STORY_WIDTH - 116, rowY + 32);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '700 28px Vazirmatn, sans-serif';
+          ctx.fillText(spec.value || '—', 116, rowY + 32);
+        });
+        ctx.restore();
+        cursorBottom = specsTop - 28;
+      }
+
+      if (visibility.priceOrButton) {
+        const priceBoxY = cursorBottom - priceBoxH;
+        const priceBoxX = 86;
+        const priceBoxW = STORY_WIDTH - 172;
+        ctx.save();
+        ctx.fillStyle = 'rgba(18, 7, 12, 0.58)';
+        drawRoundedRect(ctx, priceBoxX, priceBoxY, priceBoxW, priceBoxH, 36);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(244, 212, 132, 0.48)';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        if (discountPct) {
+          ctx.fillStyle = '#F4D484';
+          ctx.font = '700 30px Vazirmatn, sans-serif';
+          ctx.fillText(
+            `قیمت با ${toPersianDigits(discountPct)}٪ تخفیف`,
+            STORY_WIDTH / 2,
+            priceBoxY + 50
+          );
+        }
+        if (discountPct && product.originalPrice) {
+          const oldText = `${formatToman(product.originalPrice)} تومان`;
+          ctx.fillStyle = 'rgba(255,255,255,0.72)';
+          ctx.font = '500 34px Vazirmatn, sans-serif';
+          ctx.fillText(oldText, STORY_WIDTH / 2, priceBoxY + 98);
+          const metrics = ctx.measureText(oldText);
+          ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(STORY_WIDTH / 2 - metrics.width / 2 - 12, priceBoxY + 98);
+          ctx.lineTo(STORY_WIDTH / 2 + metrics.width / 2 + 12, priceBoxY + 98);
+          ctx.stroke();
+        }
+        const formattedPrice = product.price.trim() ? formatToman(product.price) : '—';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font =
+          product.visualStyle === 'bold'
+            ? '400 120px Lalezar, Vazirmatn, sans-serif'
+            : '900 108px Vazirmatn, sans-serif';
+        ctx.fillText(
+          formattedPrice,
+          STORY_WIDTH / 2,
+          discountPct ? priceBoxY + 186 : priceBoxY + 136
+        );
+        ctx.fillStyle = '#F4D484';
+        ctx.font = '700 36px Vazirmatn, sans-serif';
+        ctx.fillText(
+          'تومان',
+          STORY_WIDTH / 2,
+          discountPct ? priceBoxY + 262 : priceBoxY + 226
+        );
+        if (hasPriceNote) {
+          ctx.fillStyle = 'rgba(255,255,255,0.82)';
+          ctx.font = '400 24px Vazirmatn, sans-serif';
+          ctx.fillText(product.priceNote, STORY_WIDTH / 2, priceBoxY + 314);
+        }
+        ctx.restore();
+        cursorBottom = priceBoxY - 34;
+      }
+
+      if (visibility.text) {
+        ctx.save();
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 4;
+        if (product.unitLabel.trim()) {
+          ctx.fillStyle = 'rgba(255,255,255,0.88)';
+          ctx.font = '600 32px Vazirmatn, sans-serif';
+          ctx.fillText(product.unitLabel, STORY_WIDTH / 2, cursorBottom);
+          cursorBottom -= 46;
+        }
+        if (product.name.trim()) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '800 54px Vazirmatn, sans-serif';
+          const lines = wrapLines(ctx, product.name, STORY_WIDTH - 170, 2);
+          lines.forEach((line, idx) => {
+            ctx.fillText(
+              line,
+              STORY_WIDTH / 2,
+              cursorBottom - (lines.length - 1 - idx) * 68
+            );
+          });
+        }
+        ctx.restore();
+      }
+
+      if (showBrandBlock) {
+        drawFullFrameBrandLockup(ctx, product, brandCenterY, gemImg);
+      }
+    }
+
+    // FULL-FRAME SLIDE 3
+    if (slideNumber === 3) {
+      let cursorBottom = contentBottomY;
+
+      if (visibility.priceOrButton && product.showQrCode) {
+        const qrRowH = 196;
+        const qrRowY = cursorBottom - qrRowH;
+        try {
+          const qrTarget = getSafeHttpUrl(product.buyUrl) ?? 'https://shiriniiyas.ir';
+          const qrDataUrl = await QRCode.toDataURL(qrTarget, {
+            width: 200,
+            margin: 1,
+            color: { dark: '#171715', light: '#FFFFFF' },
+          });
+          const qrImg = await loadImage(qrDataUrl);
+
+          ctx.save();
+          ctx.fillStyle = 'rgba(16, 7, 11, 0.58)';
+          drawRoundedRect(ctx, 86, qrRowY, STORY_WIDTH - 172, qrRowH, 28);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#FFFFFF';
+          drawRoundedRect(ctx, 112, qrRowY + 18, 160, 160, 18);
+          ctx.fill();
+          if (qrImg) {
+            ctx.drawImage(qrImg, 122, qrRowY + 28, 140, 140);
+          }
+
+          ctx.direction = 'rtl';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'top';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '700 30px Vazirmatn, sans-serif';
+          ctx.fillText('اسکن سریع برای سفارش', STORY_WIDTH - 122, qrRowY + 34);
+          if (product.deliveryNote.trim()) {
+            ctx.fillStyle = 'rgba(255,255,255,0.82)';
+            ctx.font = '400 24px Vazirmatn, sans-serif';
+            drawWrappedText(
+              ctx,
+              product.deliveryNote,
+              STORY_WIDTH - 122,
+              qrRowY + 84,
+              STORY_WIDTH - 440,
+              38,
+              2
+            );
+          }
+          ctx.restore();
+        } catch {
+          // Ignore QR errors
+        }
+        cursorBottom = qrRowY - 30;
+      }
+
+      if (visibility.priceOrButton) {
+        const btnH = 142;
+        const btnY = cursorBottom - btnH;
+        const btnX = 86;
+        const btnW = STORY_WIDTH - 172;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 8;
+        ctx.fillStyle = theme.accent;
+        drawRoundedRect(ctx, btnX, btnY, btnW, btnH, 32);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = theme.accentText;
+        ctx.font = '800 44px Vazirmatn, sans-serif';
+        ctx.fillText(
+          product.linkStickerLabel || 'سفارش آنلاین',
+          STORY_WIDTH / 2,
+          btnY + btnH / 2
+        );
+        ctx.restore();
+        cursorBottom = btnY - 40;
+      }
+
+      if (visibility.text) {
+        ctx.save();
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.82)';
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 5;
+        if (product.ctaSubtext.trim()) {
+          ctx.fillStyle = 'rgba(255,255,255,0.88)';
+          ctx.font = '400 32px Vazirmatn, sans-serif';
+          const subLines = wrapLines(ctx, product.ctaSubtext, STORY_WIDTH - 180, 2);
+          subLines.forEach((line, idx) => {
+            ctx.fillText(
+              line,
+              STORY_WIDTH / 2,
+              cursorBottom - (subLines.length - 1 - idx) * 44
+            );
+          });
+          cursorBottom -= subLines.length * 44 + 20;
+        }
+        if (product.ctaHeadline.trim()) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font =
+            product.visualStyle === 'bold'
+              ? '400 84px Lalezar, Vazirmatn, sans-serif'
+              : '800 60px Vazirmatn, sans-serif';
+          const hLines = wrapLines(ctx, product.ctaHeadline, STORY_WIDTH - 170, 2);
+          const lh = product.visualStyle === 'bold' ? 90 : 78;
+          hLines.forEach((line, idx) => {
+            ctx.fillText(
+              line,
+              STORY_WIDTH / 2,
+              cursorBottom - (hLines.length - 1 - idx) * lh
+            );
+          });
+        }
+        ctx.restore();
+      }
+
+      if (showBrandBlock) {
+        drawFullFrameBrandLockup(ctx, product, brandCenterY, gemImg);
+      }
+    }
+  } else {
   drawBackgroundAndFrame(ctx, theme, visibility, frameStyle);
 
   if (showBrandBlock && product.brandPosition === 'top') {
@@ -961,7 +1380,7 @@ export async function renderSlideToCanvas(
       if (product.showQrCode) {
         const qrRowY = btnY + btnH + 54;
         try {
-          const qrTarget = getSafeHttpUrl(product.buyUrl) ?? 'https://nanoghahveh.ir';
+          const qrTarget = getSafeHttpUrl(product.buyUrl) ?? 'https://shiriniiyas.ir';
           const qrDataUrl = await QRCode.toDataURL(qrTarget, {
             width: 220,
             margin: 1,
@@ -1019,22 +1438,28 @@ export async function renderSlideToCanvas(
   if (showBrandBlock && product.brandPosition === 'bottom') {
     drawBrandSignature(ctx, product, theme, STORY_HEIGHT - 122, gemImg);
   }
+  } // end standard framed vs full-frame branch
 
-  // Draw Decorative Graphical Stickers Layer (Official Zomorod Logos, Extracted Gem & Cafe Vectors)
+  // Draw Decorative Graphical Stickers Layer (Yas Brand Logos, Persian/English Crests & Pastry/Bread Vectors)
   if (activeStickers.length > 0) {
     for (const sticker of activeStickers) {
-      const assetUrl = getStickerAssetUrl(sticker.kind);
+      const assetUrl = getStickerAssetUrl(sticker.kind, product.brandLogoUrl);
       let stickerImg: HTMLImageElement | null = null;
       if (assetUrl) {
         stickerImg = await loadImage(assetUrl);
       } else {
-        const svgMarkup = getStickerStandaloneSvg(sticker.kind, `exp-${sticker.id}`);
+        const svgMarkup = getStickerStandaloneSvg(
+          sticker.kind,
+          `exp-${sticker.id}`,
+          undefined,
+          product.brandLogoVectorSvg
+        );
         const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup)}`;
         stickerImg = await loadImage(svgUrl);
       }
       if (!stickerImg) continue;
 
-      const baseSize = STORY_WIDTH * 0.205;
+      const baseSize = STORY_WIDTH * 0.22;
       const cx = (sticker.x / 100) * STORY_WIDTH;
       const cy = (sticker.y / 100) * STORY_HEIGHT;
 
@@ -1047,7 +1472,21 @@ export async function renderSlideToCanvas(
       ctx.shadowColor = 'rgba(23, 23, 21, 0.22)';
       ctx.shadowBlur = 18;
       ctx.shadowOffsetY = 8;
-      ctx.drawImage(stickerImg, -baseSize / 2, -baseSize / 2, baseSize, baseSize);
+
+      if (assetUrl) {
+        ctx.beginPath();
+        ctx.arc(0, 0, baseSize / 2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.save();
+        ctx.clip();
+        ctx.drawImage(stickerImg, -baseSize / 2, -baseSize / 2, baseSize, baseSize);
+        ctx.restore();
+        ctx.strokeStyle = '#C9963B';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      } else {
+        ctx.drawImage(stickerImg, -baseSize / 2, -baseSize / 2, baseSize, baseSize);
+      }
       ctx.restore();
     }
   }

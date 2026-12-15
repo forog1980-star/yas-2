@@ -137,23 +137,25 @@ function buildEmbeddedPhotoLayeredFile(
     !visibility.text &&
     !visibility.priceOrButton;
 
+  const isFullFrame = Boolean(t.fullFrame) && !onlyPhoto;
   const topShift = showBrand && product.brandPosition === 'top' ? 86 : 0;
   const bottomReserve = showBrand && product.brandPosition === 'bottom' ? 86 : 0;
 
-  const rawSlot = onlyPhoto
-    ? { x: 0, y: 0, w: 1080, h: 1920, r: 0 }
-    : slideNum === 1
-    ? { x: 96, y: 128 + topShift, w: 888, h: 1360 - topShift - bottomReserve, r: radius }
-    : slideNum === 2
-    ? { x: 96, y: 128 + topShift, w: 888, h: 750 - Math.round((topShift + bottomReserve) * 0.5), r: radius }
-    : { x: 96, y: 128 + topShift, w: 888, h: 810 - Math.round((topShift + bottomReserve) * 0.5), r: radius };
+  const rawSlot =
+    onlyPhoto || isFullFrame
+      ? { x: 0, y: 0, w: 1080, h: 1920, r: 0 }
+      : slideNum === 1
+      ? { x: 96, y: 128 + topShift, w: 888, h: 1360 - topShift - bottomReserve, r: radius }
+      : slideNum === 2
+      ? { x: 96, y: 128 + topShift, w: 888, h: 750 - Math.round((topShift + bottomReserve) * 0.5), r: radius }
+      : { x: 96, y: 128 + topShift, w: 888, h: 810 - Math.round((topShift + bottomReserve) * 0.5), r: radius };
 
   const photoShape = t.photoShape ?? 'auto';
   const photoBorder = t.photoBorder ?? 'thin';
   const storyFrameStyle = product.storyFrameStyle ?? 'single';
 
   const photoBox = (() => {
-    if (onlyPhoto || photoShape === 'auto') return rawSlot;
+    if (onlyPhoto || isFullFrame || photoShape === 'auto') return rawSlot;
     const ratio =
       photoShape === 'rectangle'
         ? 4 / 3
@@ -189,7 +191,7 @@ function buildEmbeddedPhotoLayeredFile(
       ? embeddedImageDataUrl
       : '';
 
-  const hasPhotoShadow = !onlyPhoto && t.shadowBlur > 0 && t.shadowOpacity > 0;
+  const hasPhotoShadow = !onlyPhoto && !isFullFrame && t.shadowBlur > 0 && t.shadowOpacity > 0;
   const shadowFilterDef = hasPhotoShadow
     ? `<filter id="photoDropShadow" x="-20%" y="-20%" width="140%" height="140%">
         <feDropShadow dx="0" dy="${Math.round(t.shadowOffsetY * 2.4)}" stdDeviation="${Math.round(
@@ -199,7 +201,7 @@ function buildEmbeddedPhotoLayeredFile(
     : '';
 
   const photoStrokeAttr =
-    onlyPhoto || photoBorder === 'none'
+    onlyPhoto || isFullFrame || photoBorder === 'none'
       ? ''
       : photoBorder === 'double'
       ? `stroke="#FFFFFF" stroke-width="8"`
@@ -276,7 +278,7 @@ function buildEmbeddedPhotoLayeredFile(
     : `<g id="layer-background" data-name="پس‌زمینه ساده"><rect x="0" y="0" width="1080" height="1920" fill="#FFFFFF" /></g>`;
 
   const frameLayer =
-    visibility.frame && storyFrameStyle !== 'none'
+    !isFullFrame && visibility.frame && storyFrameStyle !== 'none'
       ? `<g id="layer-outer-frame" data-name="قاب دور استوری">
           <rect x="44" y="44" width="992" height="1832" rx="38" fill="none" stroke="${theme.frameBorder}" stroke-width="${
           storyFrameStyle === 'bold' ? '8' : '4'
@@ -289,11 +291,29 @@ function buildEmbeddedPhotoLayeredFile(
         </g>`
       : '';
 
+  const fullFrameScrimDef = isFullFrame
+    ? `<linearGradient id="fullFrameScrim" x1="0%" y1="100%" x2="0%" y2="0%">
+        <stop offset="0%" stop-color="#10070B" stop-opacity="0.90" />
+        <stop offset="36%" stop-color="#10070B" stop-opacity="0.66" />
+        <stop offset="68%" stop-color="#10070B" stop-opacity="0.24" />
+        <stop offset="100%" stop-color="#10070B" stop-opacity="0" />
+      </linearGradient>`
+    : '';
+
+  const fullFrameScrimLayer = isFullFrame
+    ? `<g id="layer-bottom-shadow" data-name="سایه نرم پایین">
+        <rect x="0" y="730" width="1080" height="1190" fill="url(#fullFrameScrim)" />
+      </g>`
+    : '';
+
   let contentLayers = '';
+  const textFillMain = isFullFrame ? '#FFFFFF' : theme.textPrimary;
+  const textFillSub = isFullFrame ? '#F4E6EC' : theme.textSecondary;
+
   if (slideNum === 1 && visibility.text) {
     contentLayers += `
       <g id="layer-title" data-name="نام محصول">
-        <text x="540" y="1640" text-anchor="middle" fill="${theme.textPrimary}" font-family="Vazirmatn, sans-serif" font-size="66" font-weight="800">${escapeXml(product.name || 'نام محصول')}</text>
+        <text x="540" y="${isFullFrame ? 1665 : 1640}" text-anchor="middle" fill="${textFillMain}" font-family="Vazirmatn, sans-serif" font-size="${isFullFrame ? 72 : 66}" font-weight="800">${escapeXml(product.name || 'نام محصول')}</text>
       </g>`;
   }
 
@@ -301,21 +321,29 @@ function buildEmbeddedPhotoLayeredFile(
     if (visibility.text) {
       contentLayers += `
         <g id="layer-title" data-name="نام و وزن محصول">
-          <text x="540" y="1025" text-anchor="middle" fill="${theme.textPrimary}" font-family="Vazirmatn, sans-serif" font-size="50" font-weight="800">${escapeXml(product.name || 'نام محصول')}</text>
-          <text x="540" y="1095" text-anchor="middle" fill="${theme.textSecondary}" font-family="Vazirmatn, sans-serif" font-size="34" font-weight="600">${escapeXml(product.unitLabel || '')}</text>
+          <text x="540" y="${isFullFrame ? 1235 : 1025}" text-anchor="middle" fill="${textFillMain}" font-family="Vazirmatn, sans-serif" font-size="${isFullFrame ? 54 : 50}" font-weight="800">${escapeXml(product.name || 'نام محصول')}</text>
+          <text x="540" y="${isFullFrame ? 1295 : 1095}" text-anchor="middle" fill="${textFillSub}" font-family="Vazirmatn, sans-serif" font-size="34" font-weight="600">${escapeXml(product.unitLabel || '')}</text>
         </g>`;
     }
     if (visibility.priceOrButton) {
+      const cardY = isFullFrame ? 1335 : 1170;
+      const cardH = isFullFrame ? 330 : 420;
       contentLayers += `
         <g id="layer-price-card" data-name="کارت قیمت">
-          <rect x="96" y="1170" width="888" height="420" rx="38" fill="${theme.surfaceStrong}" stroke="${theme.border}" stroke-width="2" />
+          <rect x="96" y="${cardY}" width="888" height="${cardH}" rx="38" fill="${
+        isFullFrame ? 'rgba(18,7,12,0.58)' : theme.surfaceStrong
+      }" stroke="${isFullFrame ? 'rgba(244,212,132,0.5)' : theme.border}" stroke-width="2" />
           ${
             discountPct
-              ? `<text x="540" y="1245" text-anchor="middle" fill="${theme.accent}" font-family="Vazirmatn, sans-serif" font-size="34" font-weight="700">قیمت با ${toPersianDigits(discountPct)}٪ تخفیف</text>`
+              ? `<text x="540" y="${cardY + 66}" text-anchor="middle" fill="${
+                  isFullFrame ? '#F4D484' : theme.accent
+                }" font-family="Vazirmatn, sans-serif" font-size="32" font-weight="700">قیمت با ${toPersianDigits(discountPct)}٪ تخفیف</text>`
               : ''
           }
-          <text x="540" y="1405" text-anchor="middle" fill="${theme.textPrimary}" font-family="Vazirmatn, sans-serif" font-size="120" font-weight="900">${escapeXml(formatToman(product.price))}</text>
-          <text x="540" y="1500" text-anchor="middle" fill="${theme.accent}" font-family="Vazirmatn, sans-serif" font-size="42" font-weight="700">تومان</text>
+          <text x="540" y="${cardY + (isFullFrame ? 195 : 235)}" text-anchor="middle" fill="${textFillMain}" font-family="Vazirmatn, sans-serif" font-size="${isFullFrame ? 108 : 120}" font-weight="900">${escapeXml(formatToman(product.price))}</text>
+          <text x="540" y="${cardY + (isFullFrame ? 275 : 330)}" text-anchor="middle" fill="${
+        isFullFrame ? '#F4D484' : theme.accent
+      }" font-family="Vazirmatn, sans-serif" font-size="40" font-weight="700">تومان</text>
         </g>`;
     }
   }
@@ -324,36 +352,48 @@ function buildEmbeddedPhotoLayeredFile(
     if (visibility.text) {
       contentLayers += `
         <g id="layer-cta-copy" data-name="تیتر سفارش">
-          <text x="540" y="1140" text-anchor="middle" fill="${theme.textPrimary}" font-family="Vazirmatn, sans-serif" font-size="60" font-weight="800">${escapeXml(product.ctaHeadline || 'همین حالا گرم و تازه سفارش دهید')}</text>
-          <text x="540" y="1225" text-anchor="middle" fill="${theme.textSecondary}" font-family="Vazirmatn, sans-serif" font-size="34" font-weight="500">${escapeXml(product.ctaSubtext || '')}</text>
+          <text x="540" y="${isFullFrame ? 1385 : 1140}" text-anchor="middle" fill="${textFillMain}" font-family="Vazirmatn, sans-serif" font-size="60" font-weight="800">${escapeXml(product.ctaHeadline || 'همین حالا گرم و تازه سفارش دهید')}</text>
+          <text x="540" y="${isFullFrame ? 1465 : 1225}" text-anchor="middle" fill="${textFillSub}" font-family="Vazirmatn, sans-serif" font-size="34" font-weight="500">${escapeXml(product.ctaSubtext || '')}</text>
         </g>`;
     }
     if (visibility.priceOrButton) {
+      const btnY = isFullFrame ? 1515 : 1350;
       contentLayers += `
         <g id="layer-order-button" data-name="دکمه سفارش آنلاین">
-          <rect x="116" y="1350" width="848" height="160" rx="34" fill="${theme.accent}" />
-          <text x="540" y="1446" text-anchor="middle" fill="${theme.accentText}" font-family="Vazirmatn, sans-serif" font-size="48" font-weight="800">${escapeXml(product.linkStickerLabel || 'سفارش آنلاین')}</text>
+          <rect x="116" y="${btnY}" width="848" height="150" rx="34" fill="${theme.accent}" />
+          <text x="540" y="${btnY + 90}" text-anchor="middle" fill="${theme.accentText}" font-family="Vazirmatn, sans-serif" font-size="46" font-weight="800">${escapeXml(product.linkStickerLabel || 'سفارش آنلاین')}</text>
         </g>`;
     }
   }
 
-  const brandY = product.brandPosition === 'top' ? 128 : 1798;
+  const brandY = isFullFrame ? 1775 : product.brandPosition === 'top' ? 128 : 1798;
   const gemHref = embeddedAssets['__brand_gem__'] ?? '';
+  const gemSize = isFullFrame ? 58 : 48;
+  const gemR = gemSize / 2;
+  const gemX = product.showBrandSignature ? 668 : 540 - gemR;
+  const gemY = brandY - gemR;
   const brandLayer = showBrand
     ? `<g id="layer-brand" data-name="امضای شیرینی یاس">
         ${
           product.showEmeraldGem
             ? gemHref
-              ? `<image href="${gemHref}" x="${product.showBrandSignature ? 668 : 516}" y="${brandY - 24}" width="48" height="48" preserveAspectRatio="xMidYMid meet" />`
+              ? `<g>
+                  <clipPath id="brandGemCircleClip"><circle cx="${gemX + gemR}" cy="${gemY + gemR}" r="${gemR}" /></clipPath>
+                  <circle cx="${gemX + gemR}" cy="${gemY + gemR}" r="${gemR}" fill="#FDF3E4" />
+                  <image href="${gemHref}" x="${gemX}" y="${gemY}" width="${gemSize}" height="${gemSize}" preserveAspectRatio="xMidYMid slice" clip-path="url(#brandGemCircleClip)" />
+                  <circle cx="${gemX + gemR}" cy="${gemY + gemR}" r="${gemR}" fill="none" stroke="${
+                  isFullFrame ? '#F4D484' : '#C48F36'
+                }" stroke-width="2.5" />
+                </g>`
               : `<g transform="translate(${product.showBrandSignature ? 672 : 518}, ${brandY - 24}) scale(0.75)">
-                  <circle cx="32" cy="32" r="28" fill="#FFFDF8" stroke="#D4AF37" stroke-width="2.5" />
-                  <circle cx="32" cy="32" r="8" fill="#B8794B" />
+                  <circle cx="32" cy="32" r="28" fill="#FDF3E4" stroke="#C48F36" stroke-width="2.5" />
+                  <circle cx="32" cy="32" r="8" fill="#8C2D52" />
                  </g>`
             : ''
         }
         ${
           product.showBrandSignature
-            ? `<text x="${product.showEmeraldGem ? 510 : 540}" y="${brandY + 10}" text-anchor="middle" fill="${theme.textPrimary}" font-family="Vazirmatn, sans-serif" font-size="34" font-weight="800">${escapeXml(product.shopName || 'شیرینی یاس')}</text>`
+            ? `<text x="${product.showEmeraldGem ? 505 : 540}" y="${brandY + 11}" text-anchor="middle" fill="${textFillMain}" font-family="Vazirmatn, sans-serif" font-size="36" font-weight="800">${escapeXml(product.shopName || 'شیرینی یاس')}</text>`
             : ''
         }
       </g>`
@@ -364,10 +404,15 @@ function buildEmbeddedPhotoLayeredFile(
       const meta = getStickerMeta(stk.kind);
       const cx = Math.round((stk.x / 100) * 1080);
       const cy = Math.round((stk.y / 100) * 1920);
-      const baseRatio = 0.205;
+      const baseRatio = 0.22;
       const scaleFactor = ((1080 * baseRatio) / 120) * stk.scale;
       const opacityVal = (Math.max(0.15, Math.min(1, stk.opacity / 100))).toFixed(2);
-      const inner = getStickerInnerSvg(stk.kind, `svg-${stk.id}`, embeddedAssets[stk.kind]);
+      const inner = getStickerInnerSvg(
+        stk.kind,
+        `svg-${stk.id}`,
+        embeddedAssets[stk.kind],
+        product.brandLogoVectorSvg
+      );
       return `
     <g id="layer-sticker-${escapeXml(stk.kind)}" data-name="استیکر: ${escapeXml(meta.label)}" opacity="${opacityVal}" transform="translate(${cx}, ${cy}) rotate(${stk.rotation}) scale(${scaleFactor.toFixed(3)}) translate(-60, -60)">
       ${inner}
@@ -381,15 +426,18 @@ function buildEmbeddedPhotoLayeredFile(
       ${photoVigDef}
       ${bgVigDef}
       ${shadowFilterDef}
+      ${fullFrameScrimDef}
       <clipPath id="photoClip">
         <rect x="${photoBox.x}" y="${photoBox.y}" width="${photoBox.w}" height="${photoBox.h}" rx="${photoBox.r}" />
       </clipPath>
     </defs>
     ${bgLayer}
     ${frameLayer}
-    ${brandLayer}
+    ${isFullFrame ? '' : brandLayer}
     ${photoLayer}
+    ${fullFrameScrimLayer}
     ${contentLayers}
+    ${isFullFrame ? brandLayer : ''}
     ${stickerLayers}
   </svg>`;
 }
@@ -407,7 +455,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
   const [visibility, setVisibility] = useState<LayerVisibilityConfig>(ALL_VISIBLE);
   const [isExporting, setIsExporting] = useState<null | 'png' | 'layered'>(null);
   const [expandedStickerKind, setExpandedStickerKind] = useState<StickerKind | null>(
-    'cake-slice'
+    'yas-logo'
   );
 
   // AI generated editable layer state
@@ -564,7 +612,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
       const dataUrl = await imageUrlToDataUrl(getSlideImageUrl(product, activeSlide));
       const embeddedAssets: Record<string, string> = {};
       if (product.showEmeraldGem) {
-        const emblemSrc = getBrandEmblemAssetUrl();
+        const emblemSrc = getBrandEmblemAssetUrl(product.brandLogoUrl);
         const gemUrl = emblemSrc ? await imageUrlToDataUrl(emblemSrc, true) : null;
         if (gemUrl) embeddedAssets['__brand_gem__'] = gemUrl;
       }
@@ -573,7 +621,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
       );
       await Promise.all(
         slideStickers.map(async (stk) => {
-          const assetUrl = getStickerAssetUrl(stk.kind);
+          const assetUrl = getStickerAssetUrl(stk.kind, product.brandLogoUrl);
           if (!assetUrl) return;
           const converted = await imageUrlToDataUrl(assetUrl, true);
           if (converted) embeddedAssets[stk.kind] = converted;
@@ -740,9 +788,9 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#113B2E] bg-[#174C3C] px-6 py-4 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#702040] bg-[#8C2D52] px-6 py-4 text-white">
           <div className="flex items-center gap-2.5">
-            <Layers className="h-5 w-5 text-[#DCE8DF]" />
+            <Layers className="h-5 w-5 text-[#F6E2EA]" />
             <div>
               <h2 className="text-base font-extrabold text-white">
                 ویرایشگر لایه‌ها و تنظیمات تصویر
@@ -760,7 +808,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                 onClick={() => setActiveMode('studio')}
                 className={`h-8 rounded-md px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
                   activeMode === 'studio'
-                    ? 'bg-white text-[#174C3C] shadow-xs'
+                    ? 'bg-white text-[#8C2D52] shadow-xs'
                     : 'text-white/80 hover:text-white'
                 }`}
               >
@@ -771,7 +819,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                 onClick={() => setActiveMode('ai')}
                 className={`flex h-8 items-center gap-1 rounded-md px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
                   activeMode === 'ai'
-                    ? 'bg-white text-[#174C3C] shadow-xs'
+                    ? 'bg-white text-[#8C2D52] shadow-xs'
                     : 'text-white/80 hover:text-white'
                 }`}
               >
@@ -797,9 +845,9 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
         {activeMode === 'studio' && (
           <div className="grid flex-1 grid-cols-1 overflow-y-auto md:grid-cols-12">
             {/* Live Preview Column with Real Product Photo */}
-            <div className="flex flex-col items-center justify-between gap-4 border-b border-[#DDD4C8] bg-[#F2EFEA] p-5 md:sticky md:top-0 md:col-span-5 md:self-start md:border-b-0 md:border-l">
+            <div className="flex flex-col items-center justify-between gap-4 border-b border-[#E6D5C8] bg-[#FAF4EC] p-5 md:sticky md:top-0 md:col-span-5 md:self-start md:border-b-0 md:border-l">
               <div className="w-full space-y-3.5">
-                <div className="grid w-full grid-cols-3 gap-1 rounded-lg bg-[#E1DAD0] p-1">
+                <div className="grid w-full grid-cols-3 gap-1 rounded-lg bg-[#E8D8CC] p-1">
                   {([1, 2, 3] as const).map((num) => (
                     <button
                       key={num}
@@ -807,8 +855,8 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                       onClick={() => setActiveSlide(num)}
                       className={`h-8 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
                         activeSlide === num
-                          ? 'bg-white text-[#49382F] shadow-xs'
-                          : 'text-[#73685E] hover:text-[#49382F]'
+                          ? 'bg-white text-[#8C2D52] shadow-xs'
+                          : 'text-[#856371] hover:text-[#4A2535]'
                       }`}
                     >
                       اسلاید {toPersianDigits(num)}
@@ -831,7 +879,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                   type="button"
                   onClick={handleDownloadPngWithLayers}
                   disabled={isExporting !== null}
-                  className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#174C3C] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#113B2E] disabled:opacity-50 whitespace-nowrap"
+                  className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#8C2D52] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#702040] disabled:opacity-50 whitespace-nowrap"
                 >
                   <Download className="h-4 w-4" />
                   {isExporting === 'png'
@@ -843,7 +891,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                   type="button"
                   onClick={handleDownloadLayeredFile}
                   disabled={isExporting !== null}
-                  className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-[#DDD4C8] bg-white px-4 text-xs font-semibold text-[#49382F] transition-colors hover:bg-[#F7F4EF] disabled:opacity-50 whitespace-nowrap"
+                  className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-[#E6D5C8] bg-white px-4 text-xs font-semibold text-[#4A2535] transition-colors hover:bg-[#FAF6F1] disabled:opacity-50 whitespace-nowrap"
                 >
                   <Layers className="h-3.5 w-3.5" />
                   {isExporting === 'layered'
@@ -859,8 +907,8 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
               <div>
                 <div className="mb-2.5 flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <Eye className="h-4 w-4 text-[#49382F]" />
-                    <h3 className="text-xs font-bold text-[#49382F]">
+                    <Eye className="h-4 w-4 text-[#8C2D52]" />
+                    <h3 className="text-xs font-bold text-[#4A2535]">
                       انتخاب سریع لایه‌های قابل نمایش
                     </h3>
                   </div>
@@ -870,35 +918,35 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                   <button
                     type="button"
                     onClick={() => applyPresetVisibility('all')}
-                    className="h-9 rounded-lg border border-[#DDD4C8] bg-white px-2.5 text-xs font-semibold text-[#49382F] transition-colors hover:border-[#174C3C] whitespace-nowrap"
+                    className="h-9 rounded-lg border border-[#E6D5C8] bg-white px-2.5 text-xs font-semibold text-[#4A2535] transition-colors hover:border-[#8C2D52] whitespace-nowrap"
                   >
                     نمایش همه
                   </button>
                   <button
                     type="button"
                     onClick={() => applyPresetVisibility('photo-only')}
-                    className="h-9 rounded-lg border border-[#DDD4C8] bg-white px-2.5 text-xs font-semibold text-[#49382F] transition-colors hover:border-[#174C3C] whitespace-nowrap"
+                    className="h-9 rounded-lg border border-[#E6D5C8] bg-white px-2.5 text-xs font-semibold text-[#4A2535] transition-colors hover:border-[#8C2D52] whitespace-nowrap"
                   >
                     فقط عکس خالی
                   </button>
                   <button
                     type="button"
                     onClick={() => applyPresetVisibility('bg-only')}
-                    className="h-9 rounded-lg border border-[#DDD4C8] bg-white px-2.5 text-xs font-semibold text-[#49382F] transition-colors hover:border-[#174C3C] whitespace-nowrap"
+                    className="h-9 rounded-lg border border-[#E6D5C8] bg-white px-2.5 text-xs font-semibold text-[#4A2535] transition-colors hover:border-[#8C2D52] whitespace-nowrap"
                   >
                     فقط پس‌زمینه
                   </button>
                   <button
                     type="button"
                     onClick={() => applyPresetVisibility('none')}
-                    className="h-9 rounded-lg border border-[#DDD4C8] bg-white px-2.5 text-xs font-semibold text-[#73685E] transition-colors hover:border-red-300 hover:text-red-700 whitespace-nowrap"
+                    className="h-9 rounded-lg border border-[#E6D5C8] bg-white px-2.5 text-xs font-semibold text-[#856371] transition-colors hover:border-red-300 hover:text-red-700 whitespace-nowrap"
                   >
                     برداشتن همه
                   </button>
                 </div>
 
                 {/* Individual Layer Checkboxes */}
-                <div className="mt-3 divide-y divide-[#E2DCD3] rounded-xl border border-[#DDD4C8]">
+                <div className="mt-3 divide-y divide-[#EADCD1] rounded-xl border border-[#E6D5C8]">
                   {layerItems
                     .filter((item) => item.showOnSlide)
                     .map((item) => {
@@ -914,8 +962,8 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                               onClick={() => toggleVis(item.key)}
                               className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
                                 active
-                                  ? 'bg-[#174C3C] text-white'
-                                  : 'bg-[#E5DFD6] text-[#897B6D] hover:bg-[#E1DAD0]'
+                                  ? 'bg-[#8C2D52] text-white'
+                                  : 'bg-[#F3E9DF] text-[#856371] hover:bg-[#E8D8CC]'
                               }`}
                               aria-label={active ? `مخفی کردن ${item.label}` : `نمایش ${item.label}`}
                             >
@@ -927,7 +975,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                             </button>
                             <span
                               className={`text-xs font-semibold ${
-                                active ? 'text-[#49382F]' : 'text-[#897B6D] line-through'
+                                active ? 'text-[#4A2535]' : 'text-[#856371] line-through'
                               }`}
                             >
                               {item.label}
@@ -937,7 +985,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                           <button
                             type="button"
                             onClick={() => toggleVis(item.key)}
-                            className="text-[11px] font-medium text-[#73685E] hover:text-[#49382F] whitespace-nowrap"
+                            className="text-[11px] font-medium text-[#856371] hover:text-[#4A2535] whitespace-nowrap"
                           >
                             {active ? 'روشن' : 'خاموش'}
                           </button>
@@ -946,19 +994,19 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                     })}
                 </div>
                 {/* Decorative Stickers Individual Editable Layers */}
-                <div className="mt-5 border-t border-[#DDD4C8] pt-5">
+                <div className="mt-5 border-t border-[#E6D5C8] pt-5">
                   <div className="mb-2.5 flex items-center justify-between gap-2">
                     <div>
-                      <h3 className="text-xs font-bold text-[#49382F]">
-                        لایه‌های عناصر بصری و المان‌های شیرینی و نان
+                      <h3 className="text-xs font-bold text-[#4A2535]">
+                        لایه‌های عناصر بصری یاس و المان‌های شیرینی و نان
                       </h3>
-                      <p className="mt-0.5 text-[11px] text-[#73685E]">
+                      <p className="mt-0.5 text-[11px] text-[#856371]">
                         هر استیکر به‌صورت یک لایه مجزا روی استوری و فایل لایه‌باز ذخیره می‌شود
                       </p>
                     </div>
                   </div>
 
-                  <div className="divide-y divide-[#E2DCD3] rounded-xl border border-[#DDD4C8]">
+                  <div className="divide-y divide-[#EADCD1] rounded-xl border border-[#E6D5C8]">
                     {STICKER_CATALOG.map((meta) => {
                       const existing = stickers.find((s) => s.kind === meta.kind);
                       const isEnabled = Boolean(existing?.enabled);
@@ -978,8 +1026,8 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                                 onClick={() => handleToggleLayerSticker(meta.kind)}
                                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
                                   isEnabled
-                                    ? 'bg-emerald-800 text-white'
-                                    : 'bg-[#E5DFD6] text-[#897B6D] hover:bg-[#E1DAD0]'
+                                    ? 'bg-[#8C2D52] text-white'
+                                    : 'bg-[#F3E9DF] text-[#856371] hover:bg-[#E8D8CC]'
                                 }`}
                                 aria-label={
                                   isEnabled
@@ -998,6 +1046,8 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                                 <StickerGraphic
                                   kind={meta.kind}
                                   size={30}
+                                  customLogoUrl={product.brandLogoUrl}
+                                  customVectorSvg={product.brandLogoVectorSvg}
                                   className={`shrink-0 transition-opacity ${
                                     isEnabled ? 'opacity-100' : 'opacity-45'
                                   }`}
@@ -1008,13 +1058,13 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                                 <span
                                   className={`block truncate text-xs font-semibold ${
                                     isEnabled
-                                      ? 'text-[#49382F]'
-                                      : 'text-[#897B6D]'
+                                      ? 'text-[#4A2535]'
+                                      : 'text-[#856371]'
                                   }`}
                                 >
                                   {meta.label}
                                 </span>
-                                <span className="text-[10.5px] text-[#73685E]">
+                                <span className="text-[10.5px] text-[#856371]">
                                   {meta.groupLabel} · {slideScopeText}
                                 </span>
                               </div>
@@ -1029,7 +1079,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                                       cur === meta.kind ? null : meta.kind
                                     )
                                   }
-                                  className="h-7 rounded-md border border-[#DDD4C8] bg-white px-2.5 text-[11px] font-semibold text-[#49382F] hover:border-[#174C3C] whitespace-nowrap"
+                                  className="h-7 rounded-md border border-[#E6D5C8] bg-white px-2.5 text-[11px] font-semibold text-[#4A2535] hover:border-[#8C2D52] whitespace-nowrap"
                                 >
                                   {isExpanded ? 'بستن تنظیمات' : 'چیدمان'}
                                 </button>
@@ -1037,7 +1087,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleToggleLayerSticker(meta.kind)}
-                                  className="text-[11px] font-semibold text-emerald-800 hover:text-emerald-950 whitespace-nowrap"
+                                  className="text-[11px] font-semibold text-[#8C2D52] hover:text-[#702040] whitespace-nowrap"
                                 >
                                   افزودن به اسلاید {toPersianDigits(activeSlide)}
                                 </button>
@@ -1046,8 +1096,8 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                           </div>
 
                           {isExpanded && existing && (
-                            <div className="mt-3 space-y-3 rounded-lg border border-[#E2DCD3] bg-[#F7F4EF] p-3">
-                              <div className="grid grid-cols-4 gap-1 rounded-lg bg-[#E1DAD0] p-0.5">
+                            <div className="mt-3 space-y-3 rounded-lg border border-[#EADCD1] bg-[#FAF6F1] p-3">
+                              <div className="grid grid-cols-4 gap-1 rounded-lg bg-[#E8D8CC] p-0.5">
                                 {(
                                   [
                                     { id: 'all', label: 'همه' },
@@ -1066,8 +1116,8 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                                     }
                                     className={`h-7 rounded-md text-[10.5px] font-semibold transition-colors whitespace-nowrap ${
                                       existing.slides === opt.id
-                                        ? 'bg-white text-[#49382F] shadow-xs'
-                                        : 'text-[#73685E] hover:text-[#49382F]'
+                                        ? 'bg-white text-[#8C2D52] shadow-xs'
+                                        : 'text-[#856371] hover:text-[#4A2535]'
                                     }`}
                                   >
                                     {opt.label}
@@ -1077,16 +1127,16 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
 
                               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                                 <div>
-                                  <div className="mb-1 flex items-center justify-between text-[10.5px] text-[#73685E]">
-                                    <span>اندازه</span>
-                                    <span className="tabular-fa font-semibold text-[#49382F]">
+                                  <div className="mb-1 flex items-center justify-between text-[10.5px] text-[#856371]">
+                                    <span>اندازه (تا ۴۰۰٪)</span>
+                                    <span className="tabular-fa font-semibold text-[#4A2535]">
                                       {toPersianDigits(Math.round(existing.scale * 100))}٪
                                     </span>
                                   </div>
                                   <input
                                     type="range"
-                                    min={0.55}
-                                    max={1.7}
+                                    min={0.4}
+                                    max={4.0}
                                     step={0.05}
                                     value={existing.scale}
                                     onChange={(e) =>
@@ -1094,14 +1144,14 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                                         scale: Number(e.target.value),
                                       })
                                     }
-                                    className="h-1.5 w-full cursor-pointer accent-[#174C3C]"
+                                    className="h-1.5 w-full cursor-pointer accent-[#8C2D52]"
                                   />
                                 </div>
 
                                 <div>
-                                  <div className="mb-1 flex items-center justify-between text-[10.5px] text-[#73685E]">
+                                  <div className="mb-1 flex items-center justify-between text-[10.5px] text-[#856371]">
                                     <span>چرخش</span>
-                                    <span className="tabular-fa font-semibold text-[#49382F]">
+                                    <span className="tabular-fa font-semibold text-[#4A2535]">
                                       {toPersianDigits(existing.rotation)}°
                                     </span>
                                   </div>
@@ -1116,14 +1166,14 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                                         rotation: Number(e.target.value),
                                       })
                                     }
-                                    className="h-1.5 w-full cursor-pointer accent-[#174C3C]"
+                                    className="h-1.5 w-full cursor-pointer accent-[#8C2D52]"
                                   />
                                 </div>
 
                                 <div>
-                                  <div className="mb-1 flex items-center justify-between text-[10.5px] text-[#73685E]">
+                                  <div className="mb-1 flex items-center justify-between text-[10.5px] text-[#856371]">
                                     <span>شفافیت</span>
-                                    <span className="tabular-fa font-semibold text-[#49382F]">
+                                    <span className="tabular-fa font-semibold text-[#4A2535]">
                                       {toPersianDigits(existing.opacity)}٪
                                     </span>
                                   </div>
@@ -1138,21 +1188,21 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                                         opacity: Number(e.target.value),
                                       })
                                     }
-                                    className="h-1.5 w-full cursor-pointer accent-[#174C3C]"
+                                    className="h-1.5 w-full cursor-pointer accent-[#8C2D52]"
                                   />
                                 </div>
 
                                 <div>
-                                  <div className="mb-1 flex items-center justify-between text-[10.5px] text-[#73685E]">
+                                  <div className="mb-1 flex items-center justify-between text-[10.5px] text-[#856371]">
                                     <span>چپ و راست</span>
-                                    <span className="tabular-fa font-semibold text-[#49382F]">
+                                    <span className="tabular-fa font-semibold text-[#4A2535]">
                                       {toPersianDigits(existing.x)}٪
                                     </span>
                                   </div>
                                   <input
                                     type="range"
-                                    min={8}
-                                    max={92}
+                                    min={0}
+                                    max={100}
                                     step={1}
                                     value={existing.x}
                                     onChange={(e) =>
@@ -1160,21 +1210,21 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                                         x: Number(e.target.value),
                                       })
                                     }
-                                    className="h-1.5 w-full cursor-pointer accent-[#174C3C]"
+                                    className="h-1.5 w-full cursor-pointer accent-[#8C2D52]"
                                   />
                                 </div>
 
                                 <div>
-                                  <div className="mb-1 flex items-center justify-between text-[10.5px] text-[#73685E]">
+                                  <div className="mb-1 flex items-center justify-between text-[10.5px] text-[#856371]">
                                     <span>بالا و پایین</span>
-                                    <span className="tabular-fa font-semibold text-[#49382F]">
+                                    <span className="tabular-fa font-semibold text-[#4A2535]">
                                       {toPersianDigits(existing.y)}٪
                                     </span>
                                   </div>
                                   <input
                                     type="range"
-                                    min={8}
-                                    max={92}
+                                    min={0}
+                                    max={100}
                                     step={1}
                                     value={existing.y}
                                     onChange={(e) =>
@@ -1182,7 +1232,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                                         y: Number(e.target.value),
                                       })
                                     }
-                                    className="h-1.5 w-full cursor-pointer accent-[#174C3C]"
+                                    className="h-1.5 w-full cursor-pointer accent-[#8C2D52]"
                                   />
                                 </div>
                               </div>
@@ -1196,11 +1246,11 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
               </div>
 
               {/* Per-Slide Advanced Photo Controls */}
-              <div className="border-t border-[#DDD4C8] pt-5">
+              <div className="border-t border-[#E6D5C8] pt-5">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
-                    <Sliders className="h-4 w-4 text-[#49382F]" />
-                    <h3 className="text-xs font-bold text-[#49382F]">
+                    <Sliders className="h-4 w-4 text-[#8C2D52]" />
+                    <h3 className="text-xs font-bold text-[#4A2535]">
                       تنظیمات پیشرفته عکس (مخصوص اسلاید {toPersianDigits(activeSlide)})
                     </h3>
                   </div>
@@ -1222,7 +1272,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="flex h-8 items-center gap-1.5 rounded-md border border-[#DDD4C8] bg-white px-2.5 text-[11px] font-semibold text-[#49382F] hover:bg-[#F7F4EF] whitespace-nowrap"
+                      className="flex h-8 items-center gap-1.5 rounded-md border border-[#E6D5C8] bg-white px-2.5 text-[11px] font-semibold text-[#4A2535] hover:bg-[#FAF6F1] whitespace-nowrap"
                     >
                       <Upload className="h-3.5 w-3.5" />
                       تعویض عکس
@@ -1230,7 +1280,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                     <button
                       type="button"
                       onClick={resetSlideTransform}
-                      className="flex h-8 items-center gap-1 rounded-md px-2 text-[11px] font-medium text-[#73685E] hover:bg-[#E5DFD6] hover:text-[#49382F] whitespace-nowrap"
+                      className="flex h-8 items-center gap-1 rounded-md px-2 text-[11px] font-medium text-[#856371] hover:bg-[#F3E9DF] hover:text-[#4A2535] whitespace-nowrap"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       بازنشانی
@@ -1240,9 +1290,9 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <div className="mb-1 flex items-center justify-between text-[11px] text-[#73685E]">
+                    <div className="mb-1 flex items-center justify-between text-[11px] text-[#856371]">
                       <span>بزرگ‌نمایی</span>
-                      <span className="tabular-fa font-semibold text-[#49382F]">
+                      <span className="tabular-fa font-semibold text-[#4A2535]">
                         {toPersianDigits(Math.round(currentTransform.zoom * 100))}٪
                       </span>
                     </div>
@@ -1255,14 +1305,14 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                       onChange={(e) =>
                         updateSlideTransform({ zoom: Number(e.target.value) })
                       }
-                      className="h-1.5 w-full cursor-pointer accent-[#174C3C]"
+                      className="h-1.5 w-full cursor-pointer accent-[#8C2D52]"
                     />
                   </div>
 
                   <div>
-                    <div className="mb-1 flex items-center justify-between text-[11px] text-[#73685E]">
+                    <div className="mb-1 flex items-center justify-between text-[11px] text-[#856371]">
                       <span>گردی گوشه‌های عکس</span>
-                      <span className="tabular-fa font-semibold text-[#49382F]">
+                      <span className="tabular-fa font-semibold text-[#4A2535]">
                         {toPersianDigits(currentTransform.radius)}
                       </span>
                     </div>
@@ -1275,14 +1325,14 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                       onChange={(e) =>
                         updateSlideTransform({ radius: Number(e.target.value) })
                       }
-                      className="h-1.5 w-full cursor-pointer accent-[#174C3C]"
+                      className="h-1.5 w-full cursor-pointer accent-[#8C2D52]"
                     />
                   </div>
 
                   <div>
-                    <div className="mb-1 flex items-center justify-between text-[11px] text-[#73685E]">
+                    <div className="mb-1 flex items-center justify-between text-[11px] text-[#856371]">
                       <span>جابه‌جایی چپ و راست</span>
-                      <span className="tabular-fa font-semibold text-[#49382F]">
+                      <span className="tabular-fa font-semibold text-[#4A2535]">
                         {toPersianDigits(currentTransform.offsetX)}
                       </span>
                     </div>
@@ -1295,14 +1345,14 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                       onChange={(e) =>
                         updateSlideTransform({ offsetX: Number(e.target.value) })
                       }
-                      className="h-1.5 w-full cursor-pointer accent-[#174C3C]"
+                      className="h-1.5 w-full cursor-pointer accent-[#8C2D52]"
                     />
                   </div>
 
                   <div>
-                    <div className="mb-1 flex items-center justify-between text-[11px] text-[#73685E]">
+                    <div className="mb-1 flex items-center justify-between text-[11px] text-[#856371]">
                       <span>جابه‌جایی بالا و پایین</span>
-                      <span className="tabular-fa font-semibold text-[#49382F]">
+                      <span className="tabular-fa font-semibold text-[#4A2535]">
                         {toPersianDigits(currentTransform.offsetY)}
                       </span>
                     </div>
@@ -1315,14 +1365,14 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                       onChange={(e) =>
                         updateSlideTransform({ offsetY: Number(e.target.value) })
                       }
-                      className="h-1.5 w-full cursor-pointer accent-[#174C3C]"
+                      className="h-1.5 w-full cursor-pointer accent-[#8C2D52]"
                     />
                   </div>
 
                   <div>
-                    <div className="mb-1 flex items-center justify-between text-[11px] text-[#73685E]">
+                    <div className="mb-1 flex items-center justify-between text-[11px] text-[#856371]">
                       <span>روشنایی تصویر</span>
-                      <span className="tabular-fa font-semibold text-[#49382F]">
+                      <span className="tabular-fa font-semibold text-[#4A2535]">
                         {toPersianDigits(currentTransform.brightness)}٪
                       </span>
                     </div>
@@ -1335,14 +1385,14 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                       onChange={(e) =>
                         updateSlideTransform({ brightness: Number(e.target.value) })
                       }
-                      className="h-1.5 w-full cursor-pointer accent-[#174C3C]"
+                      className="h-1.5 w-full cursor-pointer accent-[#8C2D52]"
                     />
                   </div>
 
                   <div>
-                    <div className="mb-1 flex items-center justify-between text-[11px] text-[#73685E]">
+                    <div className="mb-1 flex items-center justify-between text-[11px] text-[#856371]">
                       <span>کنتراست تصویر</span>
-                      <span className="tabular-fa font-semibold text-[#49382F]">
+                      <span className="tabular-fa font-semibold text-[#4A2535]">
                         {toPersianDigits(currentTransform.contrast)}٪
                       </span>
                     </div>
@@ -1355,7 +1405,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                       onChange={(e) =>
                         updateSlideTransform({ contrast: Number(e.target.value) })
                       }
-                      className="h-1.5 w-full cursor-pointer accent-[#174C3C]"
+                      className="h-1.5 w-full cursor-pointer accent-[#8C2D52]"
                     />
                   </div>
                 </div>
@@ -1369,12 +1419,12 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
            ============================================================ */}
         {activeMode === 'ai' && (
           <div className="grid flex-1 grid-cols-1 overflow-y-auto md:grid-cols-12">
-            <div className="flex flex-col items-center justify-center gap-4 border-b border-[#DDD4C8] bg-[#F2EFEA] p-6 md:col-span-5 md:border-b-0 md:border-l">
+            <div className="flex flex-col items-center justify-center gap-4 border-b border-[#E6D5C8] bg-[#FAF4EC] p-6 md:col-span-5 md:border-b-0 md:border-l">
               <div className="aspect-[9/16] w-full max-w-[260px] overflow-hidden rounded-[18px] bg-white shadow-md ring-1 ring-black/10">
                 {aiSvgMarkup ? (
                   <div ref={aiContainerRef} className="h-full w-full" />
                 ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center text-[#73685E]">
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center text-[#856371]">
                     <ImageIcon className="h-8 w-8 opacity-40" />
                     <p className="text-xs leading-6">
                       شرح طرح مورد نظرتان را بنویسید و روی «ساخت طرح لایه‌ای» بزنید تا گرافیک
@@ -1388,7 +1438,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                 <button
                   type="button"
                   onClick={handleDownloadAiFile}
-                  className="flex h-9 items-center gap-1.5 rounded-lg bg-[#174C3C] px-4 text-xs font-semibold text-white hover:bg-[#113B2E] whitespace-nowrap"
+                  className="flex h-9 items-center gap-1.5 rounded-lg bg-[#8C2D52] px-4 text-xs font-semibold text-white hover:bg-[#702040] whitespace-nowrap"
                 >
                   <Download className="h-3.5 w-3.5" />
                   دانلود طرح لایه‌ای
@@ -1397,8 +1447,8 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
             </div>
 
             <div className="flex flex-col gap-5 overflow-y-auto p-6 md:col-span-7">
-              <div className="rounded-xl border border-[#DDD4C8] bg-[#F7F4EF] p-4">
-                <h3 className="mb-2 text-xs font-bold text-[#49382F]">
+              <div className="rounded-xl border border-[#E6D5C8] bg-[#FAF6F1] p-4">
+                <h3 className="mb-2 text-xs font-bold text-[#4A2535]">
                   ساخت پوستر لایه‌ای جدید با هوش مصنوعی
                 </h3>
                 <textarea
@@ -1406,15 +1456,15 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
                   placeholder="مثلاً: پس‌زمینه مینیمال با المان‌های شیرینی و قاب طلایی برای معرفی کیک..."
-                  className="w-full resize-none rounded-lg border border-[#DDD4C8] bg-white px-3 py-2 text-xs leading-6 text-[#49382F] outline-none focus:border-[#174C3C]"
+                  className="w-full resize-none rounded-lg border border-[#E6D5C8] bg-white px-3 py-2 text-xs leading-6 text-[#4A2535] outline-none focus:border-[#8C2D52]"
                 />
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <label className="flex cursor-pointer items-center gap-2 text-[11px] font-medium text-[#73685E]">
+                  <label className="flex cursor-pointer items-center gap-2 text-[11px] font-medium text-[#856371]">
                     <input
                       type="checkbox"
                       checked={includeProductPhoto}
                       onChange={(e) => setIncludeProductPhoto(e.target.checked)}
-                      className="h-3.5 w-3.5 accent-[#174C3C]"
+                      className="h-3.5 w-3.5 accent-[#8C2D52]"
                     />
                     الهام گرفتن از عکس محصول فعلی
                   </label>
@@ -1423,7 +1473,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                     type="button"
                     onClick={handleGenerateAiLayers}
                     disabled={isGenerating || !aiPrompt.trim()}
-                    className="flex h-9 items-center gap-1.5 rounded-lg bg-[#174C3C] px-4 text-xs font-semibold text-white hover:bg-[#113B2E] disabled:opacity-50 whitespace-nowrap"
+                    className="flex h-9 items-center gap-1.5 rounded-lg bg-[#8C2D52] px-4 text-xs font-semibold text-white hover:bg-[#702040] disabled:opacity-50 whitespace-nowrap"
                   >
                     {isGenerating ? (
                       <>
@@ -1446,12 +1496,12 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
               {aiLayers.length > 0 && (
                 <div>
                   <div className="mb-2 flex items-center gap-1.5">
-                    <Palette className="h-4 w-4 text-[#49382F]" />
-                    <h4 className="text-xs font-bold text-[#49382F]">
+                    <Palette className="h-4 w-4 text-[#8C2D52]" />
+                    <h4 className="text-xs font-bold text-[#4A2535]">
                       لایه‌های تولیدشده ({toPersianDigits(aiLayers.length)})
                     </h4>
                   </div>
-                  <div className="divide-y divide-[#E2DCD3] rounded-xl border border-[#DDD4C8]">
+                  <div className="divide-y divide-[#EADCD1] rounded-xl border border-[#E6D5C8]">
                     {aiLayers.map((layer) => (
                       <div
                         key={`${layer.id}-${layer.index}`}
@@ -1473,7 +1523,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                                 }
                               })
                             }
-                            className="flex h-7 w-7 items-center justify-center rounded text-[#73685E] hover:bg-[#E5DFD6]"
+                            className="flex h-7 w-7 items-center justify-center rounded text-[#856371] hover:bg-[#F3E9DF]"
                           >
                             {layer.visible ? (
                               <Eye className="h-4 w-4" />
@@ -1481,7 +1531,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                               <EyeOff className="h-4 w-4 opacity-40" />
                             )}
                           </button>
-                          <span className="truncate text-xs font-semibold text-[#49382F]">
+                          <span className="truncate text-xs font-semibold text-[#4A2535]">
                             {layer.label}
                           </span>
                         </div>
@@ -1503,7 +1553,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                                 });
                               })
                             }
-                            className="h-7 w-7 cursor-pointer rounded border border-[#DDD4C8]"
+                            className="h-7 w-7 cursor-pointer rounded border border-[#E6D5C8]"
                           />
                           <button
                             type="button"
@@ -1518,7 +1568,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                                 }
                               })
                             }
-                            className="flex h-7 w-7 items-center justify-center rounded border border-[#DDD4C8] text-[#73685E] disabled:opacity-30"
+                            className="flex h-7 w-7 items-center justify-center rounded border border-[#E6D5C8] text-[#856371] disabled:opacity-30"
                           >
                             <ArrowDown className="h-3.5 w-3.5" />
                           </button>
@@ -1535,7 +1585,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                                 }
                               })
                             }
-                            className="flex h-7 w-7 items-center justify-center rounded border border-[#DDD4C8] text-[#73685E] disabled:opacity-30"
+                            className="flex h-7 w-7 items-center justify-center rounded border border-[#E6D5C8] text-[#856371] disabled:opacity-30"
                           >
                             <ArrowUp className="h-3.5 w-3.5" />
                           </button>
@@ -1549,8 +1599,8 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
               {aiTextNodes.length > 0 && (
                 <div>
                   <div className="mb-2 flex items-center gap-1.5">
-                    <TypeIcon className="h-4 w-4 text-[#49382F]" />
-                    <h4 className="text-xs font-bold text-[#49382F]">ویرایش متن‌ها</h4>
+                    <TypeIcon className="h-4 w-4 text-[#8C2D52]" />
+                    <h4 className="text-xs font-bold text-[#4A2535]">ویرایش متن‌ها</h4>
                   </div>
                   <div className="space-y-2">
                     {aiTextNodes.map((node) => (
@@ -1564,7 +1614,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                               if (t) t.textContent = e.target.value;
                             })
                           }
-                          className="h-9 flex-1 rounded-lg border border-[#DDD4C8] px-3 text-xs"
+                          className="h-9 flex-1 rounded-lg border border-[#E6D5C8] px-3 text-xs text-[#4A2535] outline-none focus:border-[#8C2D52]"
                         />
                         <input
                           type="color"
@@ -1575,7 +1625,7 @@ export const EditableLayersDrawer: React.FC<EditableLayersDrawerProps> = ({
                               if (t) t.setAttribute('fill', e.target.value);
                             })
                           }
-                          className="h-9 w-9 cursor-pointer rounded-lg border border-[#DDD4C8]"
+                          className="h-9 w-9 cursor-pointer rounded-lg border border-[#E6D5C8]"
                         />
                       </div>
                     ))}

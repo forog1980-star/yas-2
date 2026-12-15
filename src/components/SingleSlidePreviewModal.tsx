@@ -62,7 +62,7 @@ export const SingleSlidePreviewModal: React.FC<SingleSlidePreviewModalProps> = (
               type="button"
               onClick={() => onDownloadSlide(slideNumber)}
               disabled={isDownloading}
-              className="flex h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-xs font-bold text-[#174C3C] transition-colors hover:bg-[#DCE8DF] disabled:opacity-60 whitespace-nowrap shrink-0"
+              className="flex h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-xs font-bold text-[#8C2D52] transition-colors hover:bg-[#F6E2EA] disabled:opacity-60 whitespace-nowrap shrink-0"
             >
               <Download className="h-3.5 w-3.5" />
               دانلود اسلاید {toPersianDigits(slideNumber)}

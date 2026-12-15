@@ -171,7 +171,7 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-2 border-b border-[#E2DCD3] bg-[#174C3C] px-6 py-4 text-white">
+        <div className="flex items-center justify-between gap-2 border-b border-[#702040] bg-[#8C2D52] px-6 py-4 text-white">
           <div className="min-w-0">
             <h2 className="text-base font-extrabold text-white">
               پیشنهاد محتوا و بانک محصولات شما
@@ -191,15 +191,15 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
         </div>
 
         {/* Action Bar + Category Filter */}
-        <div className="space-y-3 border-b border-[#E2DCD3] bg-[#EDE7DF] px-6 py-4">
+        <div className="space-y-3 border-b border-[#E6D5C8] bg-[#F3E9DF] px-6 py-4">
           {/* Layer Editor Entry inside Content Hub */}
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-[#DDD4C8] bg-white px-3.5 py-2.5">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E6D5C8] bg-white px-3.5 py-2.5">
             <div className="min-w-0">
-              <span className="block text-xs font-bold text-[#49382F]">
+              <span className="block text-xs font-bold text-[#4A2535]">
                 ویرایشگر لایه‌ها و تصویر
               </span>
-              <span className="text-[11px] text-[#73685E]">
-                مدیریت لایه‌های متن، قاب، عناصر بصری شیرینی و نان و خروجی لایه‌باز
+              <span className="text-[11px] text-[#856371]">
+                مدیریت لایه‌های متن، قاب، عناصر بصری شیرینی یاس و خروجی لایه‌باز
               </span>
             </div>
             <button
@@ -208,7 +208,7 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
                 onClose();
                 onOpenLayersEditor();
               }}
-              className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#174C3C] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#113B2E] whitespace-nowrap"
+              className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#8C2D52] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#702040] whitespace-nowrap"
             >
               <Layers className="h-3.5 w-3.5" />
               باز کردن ویرایشگر لایه‌ها
@@ -219,7 +219,7 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
             <button
               type="button"
               onClick={() => setShowAddForm((v) => !v)}
-              className="flex h-9 items-center gap-1.5 rounded-lg bg-[#174C3C] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#113B2E] whitespace-nowrap"
+              className="flex h-9 items-center gap-1.5 rounded-lg bg-[#8C2D52] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#702040] whitespace-nowrap"
             >
               <Plus className="h-3.5 w-3.5" />
               {showAddForm ? 'بستن فرم افزودن' : 'افزودن محصول / محتوای جدید'}
@@ -228,7 +228,7 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
             <button
               type="button"
               onClick={handleSaveCurrentProduct}
-              className="flex h-9 items-center gap-1.5 rounded-lg border border-[#B8794B] bg-[#FAF6F0] px-3 text-xs font-semibold text-[#7E4D29] transition-colors hover:bg-[#B8794B] hover:text-white whitespace-nowrap"
+              className="flex h-9 items-center gap-1.5 rounded-lg border border-[#C48F36] bg-[#FCF7EE] px-3 text-xs font-semibold text-[#8C5E18] transition-colors hover:bg-[#C48F36] hover:text-white whitespace-nowrap"
             >
               <BookmarkPlus className="h-3.5 w-3.5" />
               ذخیره محصول فعلی در لیست
@@ -237,7 +237,7 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
             <button
               type="button"
               onClick={() => setAddingCatInline((v) => !v)}
-              className="flex h-9 items-center gap-1 rounded-lg border border-[#DDD4C8] bg-white px-3 text-xs font-semibold text-[#49382F] transition-colors hover:border-[#174C3C] hover:text-[#174C3C] whitespace-nowrap"
+              className="flex h-9 items-center gap-1 rounded-lg border border-[#E6D5C8] bg-white px-3 text-xs font-semibold text-[#4A2535] transition-colors hover:border-[#8C2D52] hover:text-[#8C2D52] whitespace-nowrap"
             >
               + دسته جدید
             </button>
@@ -253,12 +253,12 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
                   if (e.key === 'Enter') handleInlineAddCategory();
                 }}
                 placeholder="نام دسته‌بندی جدید (مثلاً: نان رژیمی، دسر، کیک تولد...)"
-                className="h-9 flex-1 rounded-lg border border-[#DDD4C8] bg-white px-3 text-xs text-[#49382F] outline-none focus:border-[#174C3C]"
+                className="h-9 flex-1 rounded-lg border border-[#E6D5C8] bg-white px-3 text-xs text-[#4A2535] outline-none focus:border-[#8C2D52]"
               />
               <button
                 type="button"
                 onClick={handleInlineAddCategory}
-                className="h-9 rounded-lg bg-[#174C3C] px-3.5 text-xs font-semibold text-white hover:bg-[#113B2E] whitespace-nowrap"
+                className="h-9 rounded-lg bg-[#8C2D52] px-3.5 text-xs font-semibold text-white hover:bg-[#702040] whitespace-nowrap"
               >
                 ثبت دسته
               </button>
@@ -272,8 +272,8 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
               onClick={() => setFilterCat('all')}
               className={`h-8 rounded-md px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
                 filterCat === 'all'
-                  ? 'bg-[#DCE8DF] text-[#174C3C] ring-1 ring-[#174C3C]/35'
-                  : 'bg-white text-[#73685E] ring-1 ring-[#DDD4C8] hover:text-[#49382F]'
+                  ? 'bg-[#F6E2EA] text-[#8C2D52] ring-1 ring-[#8C2D52]/35'
+                  : 'bg-white text-[#856371] ring-1 ring-[#E6D5C8] hover:text-[#4A2535]'
               }`}
             >
               همه ({toPersianDigits(suggestions.length)})
@@ -285,8 +285,8 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
                 onClick={() => setFilterCat(cat.id)}
                 className={`h-8 rounded-md px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
                   filterCat === cat.id
-                    ? 'bg-[#DCE8DF] text-[#174C3C] ring-1 ring-[#174C3C]/35'
-                    : 'bg-white text-[#73685E] ring-1 ring-[#DDD4C8] hover:text-[#49382F]'
+                    ? 'bg-[#F6E2EA] text-[#8C2D52] ring-1 ring-[#8C2D52]/35'
+                    : 'bg-white text-[#856371] ring-1 ring-[#E6D5C8] hover:text-[#4A2535]'
                 }`}
               >
                 {cat.label}
@@ -299,14 +299,14 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
         <div className="flex-1 overflow-y-auto bg-white px-6 py-5">
           {/* Add New Product / Content Form */}
           {showAddForm && (
-            <div className="mb-6 rounded-xl border border-[#DDD4C8] bg-[#F2EFEA] p-4">
-              <h3 className="mb-3 text-xs font-extrabold text-[#49382F]">
+            <div className="mb-6 rounded-xl border border-[#E6D5C8] bg-[#FAF6F1] p-4">
+              <h3 className="mb-3 text-xs font-extrabold text-[#4A2535]">
                 ثبت محصول یا ایده استوری جدید
               </h3>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#49382F]">
+                  <label className="mb-1 block text-[11px] font-semibold text-[#4A2535]">
                     نام محصول *
                   </label>
                   <input
@@ -314,18 +314,18 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="مثلاً: نان فوکاچیا رزماری / چیزکیک سن‌سباستین"
-                    className="h-9 w-full rounded-lg border border-[#DDD4C8] bg-white px-3 text-xs text-[#49382F] outline-none focus:border-[#174C3C]"
+                    className="h-9 w-full rounded-lg border border-[#E6D5C8] bg-white px-3 text-xs text-[#4A2535] outline-none focus:border-[#8C2D52]"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#49382F]">
+                  <label className="mb-1 block text-[11px] font-semibold text-[#4A2535]">
                     دسته‌بندی
                   </label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="h-9 w-full rounded-lg border border-[#DDD4C8] bg-white px-2.5 text-xs text-[#49382F] outline-none focus:border-[#174C3C]"
+                    className="h-9 w-full rounded-lg border border-[#E6D5C8] bg-white px-2.5 text-xs text-[#4A2535] outline-none focus:border-[#8C2D52]"
                   >
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
@@ -336,7 +336,7 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#49382F]">
+                  <label className="mb-1 block text-[11px] font-semibold text-[#4A2535]">
                     قیمت (تومان)
                   </label>
                   <input
@@ -346,12 +346,12 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
                     value={formatPersianNumberInput(price)}
                     onChange={(e) => setPrice(cleanNumericInput(e.target.value))}
                     placeholder="۱۸۵,۰۰۰"
-                    className="tabular-fa h-9 w-full rounded-lg border border-[#DDD4C8] bg-white px-3 text-left text-xs font-bold text-[#49382F] outline-none focus:border-[#174C3C]"
+                    className="tabular-fa h-9 w-full rounded-lg border border-[#E6D5C8] bg-white px-3 text-left text-xs font-bold text-[#4A2535] outline-none focus:border-[#8C2D52]"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#49382F]">
+                  <label className="mb-1 block text-[11px] font-semibold text-[#4A2535]">
                     وزن یا واحد (اختیاری)
                   </label>
                   <input
@@ -359,24 +359,24 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
                     value={unitLabel}
                     onChange={(e) => setUnitLabel(e.target.value)}
                     placeholder="مثلاً: هر جعبه ۵۰۰ گرمی / هر عدد / یک اسلایس"
-                    className="h-9 w-full rounded-lg border border-[#DDD4C8] bg-white px-3 text-xs text-[#49382F] outline-none focus:border-[#174C3C]"
+                    className="h-9 w-full rounded-lg border border-[#E6D5C8] bg-white px-3 text-xs text-[#4A2535] outline-none focus:border-[#8C2D52]"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#49382F]">
+                  <label className="mb-1 block text-[11px] font-semibold text-[#4A2535]">
                     تیتر اسلاید سفارش (اختیاری)
                   </label>
                   <input
                     type="text"
                     value={ctaHeadline}
                     onChange={(e) => setCtaHeadline(e.target.value)}
-                    className="h-9 w-full rounded-lg border border-[#DDD4C8] bg-white px-3 text-xs text-[#49382F] outline-none focus:border-[#174C3C]"
+                    className="h-9 w-full rounded-lg border border-[#E6D5C8] bg-white px-3 text-xs text-[#4A2535] outline-none focus:border-[#8C2D52]"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#49382F]">
+                  <label className="mb-1 block text-[11px] font-semibold text-[#4A2535]">
                     ساعت پیشنهادی انتشار (اختیاری)
                   </label>
                   <input
@@ -384,13 +384,13 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
                     value={bestTime}
                     onChange={(e) => setBestTime(e.target.value)}
                     placeholder="مثلاً: ۸ صبح یا ۵ عصر"
-                    className="h-9 w-full rounded-lg border border-[#DDD4C8] bg-white px-3 text-xs text-[#49382F] outline-none focus:border-[#174C3C]"
+                    className="h-9 w-full rounded-lg border border-[#E6D5C8] bg-white px-3 text-xs text-[#4A2535] outline-none focus:border-[#8C2D52]"
                   />
                 </div>
               </div>
 
               <div className="mt-3">
-                <label className="mb-1 block text-[11px] font-semibold text-[#49382F]">
+                <label className="mb-1 block text-[11px] font-semibold text-[#4A2535]">
                   یادداشت یا ایده کوتاه (اختیاری)
                 </label>
                 <input
@@ -398,7 +398,7 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="نکته برای عکاسی یا معرفی این محصول..."
-                  className="h-9 w-full rounded-lg border border-[#DDD4C8] bg-white px-3 text-xs text-[#49382F] outline-none focus:border-[#174C3C]"
+                  className="h-9 w-full rounded-lg border border-[#E6D5C8] bg-white px-3 text-xs text-[#4A2535] outline-none focus:border-[#8C2D52]"
                 />
               </div>
 
@@ -414,16 +414,16 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
                   <button
                     type="button"
                     onClick={() => fileRef.current?.click()}
-                    className="flex h-9 items-center gap-1.5 rounded-lg border border-[#DDD4C8] bg-white px-3 text-xs font-semibold text-[#49382F] hover:border-[#B8794B] whitespace-nowrap"
+                    className="flex h-9 items-center gap-1.5 rounded-lg border border-[#E6D5C8] bg-white px-3 text-xs font-semibold text-[#4A2535] hover:border-[#C48F36] whitespace-nowrap"
                   >
-                    <Upload className="h-3.5 w-3.5 text-[#174C3C]" />
+                    <Upload className="h-3.5 w-3.5 text-[#8C2D52]" />
                     {photoDataUrl ? 'عکس انتخاب شد (تغییر)' : 'انتخاب عکس محصول (اختیاری)'}
                   </button>
                   {photoDataUrl && (
                     <img
                       src={photoDataUrl}
                       alt="پیش‌نمایش"
-                      className="h-9 w-9 rounded-md object-cover ring-1 ring-[#DDD4C8]"
+                      className="h-9 w-9 rounded-md object-cover ring-1 ring-[#E6D5C8]"
                     />
                   )}
                 </div>
@@ -432,7 +432,7 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
                   type="button"
                   onClick={handleCreateCustomItem}
                   disabled={!title.trim()}
-                  className="h-9 rounded-lg bg-[#174C3C] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#113B2E] disabled:opacity-40 whitespace-nowrap"
+                  className="h-9 rounded-lg bg-[#8C2D52] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#702040] disabled:opacity-40 whitespace-nowrap"
                 >
                   ذخیره در لیست
                 </button>
@@ -441,7 +441,7 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
           )}
 
           {/* Suggestions & Saved Products List */}
-          <div className="divide-y divide-[#E2DCD3]">
+          <div className="divide-y divide-[#EADCD1]">
             {filtered.map((item, idx) => (
               <div key={item.id} className="py-5 first:pt-0">
                 <div className="flex items-start justify-between gap-3">
@@ -451,14 +451,14 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
                         src={item.customProduct.imageUrl}
                         alt={item.title}
                         referrerPolicy="no-referrer"
-                        className="h-12 w-12 shrink-0 rounded-lg object-cover ring-1 ring-[#DDD4C8]"
+                        className="h-12 w-12 shrink-0 rounded-lg object-cover ring-1 ring-[#E6D5C8]"
                       />
                     )}
                     <div className="min-w-0">
-                      <p className="text-xs font-medium text-[#73685E]">
+                      <p className="text-xs font-medium text-[#856371]">
                         {toPersianDigits(idx + 1)}. {getCategoryLabel(item.category, categories)} · {item.bestTime}
                       </p>
-                      <h4 className="mt-1 text-sm font-bold text-[#49382F]">
+                      <h4 className="mt-1 text-sm font-bold text-[#4A2535]">
                         {item.title}
                       </h4>
                     </div>
@@ -468,7 +468,7 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
                     <button
                       type="button"
                       onClick={() => onApplySuggestion(item)}
-                      className="flex h-9 items-center gap-1 rounded-lg bg-[#174C3C] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#113B2E] whitespace-nowrap"
+                      className="flex h-9 items-center gap-1 rounded-lg bg-[#8C2D52] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#702040] whitespace-nowrap"
                     >
                       اجرا در استوری
                       <ArrowUpLeft className="h-3.5 w-3.5" />
@@ -478,7 +478,7 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
                         type="button"
                         onClick={() => onDeleteSuggestion(item.id)}
                         aria-label="حذف مورد"
-                        className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#DDD4C8] text-[#73685E] transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                        className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E6D5C8] text-[#856371] transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -486,17 +486,17 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
                   </div>
                 </div>
 
-                <dl className="mt-3 space-y-1.5 text-xs leading-6 text-[#73685E]">
+                <dl className="mt-3 space-y-1.5 text-xs leading-6 text-[#856371]">
                   <div>
-                    <dt className="inline font-semibold text-[#49382F]">اسلاید ۱: </dt>
+                    <dt className="inline font-semibold text-[#4A2535]">اسلاید ۱: </dt>
                     <dd className="inline">{item.slide1Tip}</dd>
                   </div>
                   <div>
-                    <dt className="inline font-semibold text-[#49382F]">اسلاید ۲: </dt>
+                    <dt className="inline font-semibold text-[#4A2535]">اسلاید ۲: </dt>
                     <dd className="inline">{item.slide2Tip}</dd>
                   </div>
                   <div>
-                    <dt className="inline font-semibold text-[#49382F]">اسلاید ۳: </dt>
+                    <dt className="inline font-semibold text-[#4A2535]">اسلاید ۳: </dt>
                     <dd className="inline">{item.slide3Tip}</dd>
                   </div>
                 </dl>
@@ -505,13 +505,13 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
 
             {filtered.length === 0 && (
               <div className="py-12 text-center">
-                <p className="text-xs text-[#73685E]">
+                <p className="text-xs text-[#856371]">
                   هنوز محصولی در این دسته‌بندی ثبت نشده است.
                 </p>
                 <button
                   type="button"
                   onClick={() => setShowAddForm(true)}
-                  className="mt-3 h-9 rounded-lg bg-[#174C3C] px-4 text-xs font-semibold text-white hover:bg-[#113B2E]"
+                  className="mt-3 h-9 rounded-lg bg-[#8C2D52] px-4 text-xs font-semibold text-white hover:bg-[#702040]"
                 >
                   + افزودن اولین محصول
                 </button>
@@ -521,8 +521,8 @@ export const SuggestionsDrawer: React.FC<SuggestionsDrawerProps> = ({
         </div>
 
         {/* Footer Summary */}
-        <div className="flex items-center justify-end border-t border-[#E8DED2] bg-[#EDE2D2] px-6 py-3">
-          <span className="tabular-fa text-[11px] font-medium text-[#897B6D]">
+        <div className="flex items-center justify-end border-t border-[#E6D5C8] bg-[#F3E9DF] px-6 py-3">
+          <span className="tabular-fa text-[11px] font-medium text-[#856371]">
             {toPersianDigits(filtered.length)} محصول نمایش داده شده
           </span>
         </div>

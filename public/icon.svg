@@ -1,41 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1E5D4A"/>
-      <stop offset="100%" stop-color="#113B2E"/>
+    <linearGradient id="yasGold" x1="10" y1="8" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2D488"/>
+      <stop offset="50%" stop-color="#C9963B"/>
+      <stop offset="100%" stop-color="#8A5A1A"/>
     </linearGradient>
-    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#E5C87B"/>
-      <stop offset="50%" stop-color="#C9A24B"/>
-      <stop offset="100%" stop-color="#9A7228"/>
+    <linearGradient id="yasRose" x1="25" y1="24" x2="96" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F9A8BE"/>
+      <stop offset="55%" stop-color="#E86A92"/>
+      <stop offset="100%" stop-color="#A62D58"/>
     </linearGradient>
-    <linearGradient id="gemTop" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#A7F3D0"/>
-      <stop offset="100%" stop-color="#34D399"/>
-    </linearGradient>
-    <linearGradient id="gemMid" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#10B981"/>
-      <stop offset="100%" stop-color="#047857"/>
+    <linearGradient id="yasCream" x1="30" y1="30" x2="66" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#F1CFA0"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <rect x="28" y="28" width="456" height="456" rx="90" fill="none" stroke="url(#gold)" stroke-width="5" opacity="0.55"/>
-  <g transform="translate(256, 256)">
-    <!-- Outer Octagonal Emerald Cut Gem -->
-    <polygon points="-86,-132 86,-132 132,-86 132,86 86,132 -86,132 -132,86 -132,-86" fill="url(#gemMid)" stroke="url(#gold)" stroke-width="8" stroke-linejoin="round"/>
-    <!-- Top Facet -->
-    <polygon points="-86,-132 86,-132 54,-82 -54,-82" fill="url(#gemTop)" opacity="0.92"/>
-    <!-- Left Facet -->
-    <polygon points="-132,-86 -86,-132 -54,-82 -82,-54 -82,54 -132,86" fill="#34D399" opacity="0.52"/>
-    <!-- Right Facet -->
-    <polygon points="132,-86 86,-132 54,-82 82,-54 82,54 132,86" fill="#065F46" opacity="0.72"/>
-    <!-- Bottom Facet -->
-    <polygon points="-86,132 86,132 54,82 -54,82" fill="#064E3B" opacity="0.88"/>
-    <!-- Center Table Facet -->
-    <polygon points="-54,-82 54,-82 82,-54 82,54 54,82 -54,82 -82,54 -82,-54" fill="#10B981" stroke="#A7F3D0" stroke-width="3" opacity="0.85"/>
-    <!-- Specular Shine -->
-    <polygon points="-44,-66 28,-66 -44,12" fill="#FFFFFF" opacity="0.28"/>
-    <!-- Top Sparkle -->
-    <path d="M 88 -116 L 94 -98 L 112 -92 L 94 -86 L 88 -68 L 82 -86 L 64 -92 L 82 -98 Z" fill="#FDE68A"/>
-  </g>
+  <rect width="120" height="120" rx="26" fill="#FDF3E4"/>
+  <circle cx="60" cy="60" r="50" fill="#FFF9EE" stroke="url(#yasGold)" stroke-width="3"/>
+  <circle cx="60" cy="60" r="44.5" fill="none" stroke="url(#yasGold)" stroke-width="1.3" stroke-dasharray="2.1 2.7"/>
+  <!-- 4 ornamental gold fleur-de-lis finials -->
+  <path d="M60 4 C62.5 8 63 11 60 15 C57 11 57.5 8 60 4 Z M54 11 C56.5 9.5 58.5 11 60 13 C61.5 11 63.5 9.5 66 11 C64 13.5 61.5 13.5 60 12.5 C58.5 13.5 56 13.5 54 11 Z" fill="url(#yasGold)"/>
+  <path d="M60 116 C62.5 112 63 109 60 105 C57 109 57.5 112 60 116 Z M54 109 C56.5 110.5 58.5 109 60 107 C61.5 109 63.5 110.5 66 109 C64 106.5 61.5 106.5 60 107.5 C58.5 106.5 56 106.5 54 109 Z" fill="url(#yasGold)"/>
+  <path d="M4 60 C8 57.5 11 57 15 60 C11 63 8 62.5 4 60 Z M11 54 C9.5 56.5 11 58.5 13 60 C11 61.5 9.5 63.5 11 66 C13.5 64 13.5 61.5 12.5 60 C13.5 58.5 13.5 56 11 54 Z" fill="url(#yasGold)"/>
+  <path d="M116 60 C112 57.5 109 57 105 60 C109 63 112 62.5 116 60 Z M109 54 C110.5 56.5 109 58.5 107 60 C109 61.5 110.5 63.5 109 66 C106.5 64 106.5 61.5 107.5 60 C106.5 58.5 106.5 56 109 54 Z" fill="url(#yasGold)"/>
+  <!-- Golden cupcake liner inside the bowl -->
+  <path d="M31 66 L36 82 C41 84 48 84 53 82 L57 65 L51 68 L44 65 L38 68 Z" fill="url(#yasGold)" stroke="#7E5015" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M37 68 L39 82 M44 66 L44 83 M51 68 L49 82" stroke="#FFF4D1" stroke-width="1.1" stroke-opacity="0.7"/>
+  <!-- Swirled cream & rose frosting -->
+  <path d="M27 61 C28 52 46 53 56 46 C61 42 60 39 58 37 C63 41 64 49 56 54 C46 60 33 58 27 61 Z" fill="url(#yasCream)" stroke="#9C6B23" stroke-width="1.2"/>
+  <path d="M31 53 C34 45 48 45 53 38 C55 35 50 32 47 30 C46 36 39 39 34 45 C31 48 31 51 31 53 Z" fill="url(#yasRose)" stroke="#8A5A1A" stroke-width="1.2"/>
+  <!-- Heart cherry & golden leaf -->
+  <path d="M54 37 C49 33 48 29 51 28 C53 27 54 29 54 30 C54 29 55 27 57 28 C60 29 59 33 54 37 Z" fill="url(#yasRose)" stroke="#8A5A1A" stroke-width="1.1"/>
+  <path d="M54 29 C54 23 57 19 61 18" fill="none" stroke="#9A681D" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M56 26 C59 22 63 22 65 24 C62 27 59 28 56 26 Z" fill="url(#yasGold)" stroke="#7E5015" stroke-width="0.9"/>
+  <!-- Glossy rose-pink Persian calligraphy "یاس" -->
+  <path d="M62 50 C59 60 44 63 32 63 C25 63 23 70 26 77 C30 87 43 91 53 86 C62 82 66 71 68 60 C72 60 77 56 80 48 C75 53 69 54 64 52 C63 63 60 77 51 82 C42 87 32 82 29 74 C27 69 30 66 35 66 C47 66 60 62 62 50 Z" fill="url(#yasRose)" stroke="#8A5A1A" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M93 26 C87 34 84 52 83 71 C83 78 88 82 94 79 C98 77 101 72 102 68 C99 72 95 74 92 73 C89 72 88 67 89 58 C90 45 93 34 96 27 Z" fill="url(#yasRose)" stroke="#8A5A1A" stroke-width="1.3" stroke-linejoin="round"/>
+  <!-- Two diamond dots of "ی" -->
+  <polygon points="85,84 89,88 85,92 81,88" fill="url(#yasRose)" stroke="#8A5A1A" stroke-width="1.1"/>
+  <polygon points="94,84 98,88 94,92 90,88" fill="url(#yasRose)" stroke="#8A5A1A" stroke-width="1.1"/>
 </svg>

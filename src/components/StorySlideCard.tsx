@@ -250,6 +250,47 @@ export const StorySlideCard: React.FC<StorySlideCardProps> = ({
     !visibility.text &&
     !visibility.priceOrButton;
 
+  const isFullFrame = Boolean(t.fullFrame) && !onlyPhotoVisible;
+
+  const renderFullFrameBrandLockup = () => {
+    if (!showBrandBlock) return null;
+    return (
+      <div className="mt-2.5 flex w-full items-center justify-center gap-2">
+        <span
+          className="h-[1px] flex-1"
+          style={{
+            background:
+              'linear-gradient(to left, rgba(244, 212, 132, 0.72), transparent)',
+          }}
+        />
+        <div className="flex shrink-0 items-center gap-1.5">
+          {product.showEmeraldGem && (
+            <EmeraldGem
+              size={compact ? 20 : 24}
+              logoUrl={product.brandLogoUrl}
+              className="shrink-0 ring-1 ring-[#F4D484]/90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]"
+            />
+          )}
+          {product.showBrandSignature && (
+            <span
+              className="text-[11px] font-extrabold tracking-tight text-white sm:text-[12px]"
+              style={{ textShadow: '0 2px 8px rgba(0, 0, 0, 0.78)' }}
+            >
+              {product.shopName || 'شیرینی یاس'}
+            </span>
+          )}
+        </div>
+        <span
+          className="h-[1px] flex-1"
+          style={{
+            background:
+              'linear-gradient(to right, rgba(244, 212, 132, 0.72), transparent)',
+          }}
+        />
+      </div>
+    );
+  };
+
   const renderBrandSignature = () => {
     if (!showBrandBlock) return null;
     const hairlineColor = theme.isDark
@@ -271,8 +312,9 @@ export const StorySlideCard: React.FC<StorySlideCardProps> = ({
         <div className="flex shrink-0 items-center gap-1.5">
           {product.showEmeraldGem && (
             <EmeraldGem
-              size={compact ? 15 : 17}
-              className="shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.22)]"
+              size={compact ? 17 : 20}
+              logoUrl={product.brandLogoUrl}
+              className="shrink-0 ring-1 ring-[#C9963B]/60 drop-shadow-[0_1px_2px_rgba(0,0,0,0.22)]"
             />
           )}
           {product.showBrandSignature && (
@@ -347,8 +389,8 @@ export const StorySlideCard: React.FC<StorySlideCardProps> = ({
         />
       )}
 
-      {/* Configurable Outer Story Frame */}
-      {visibility.frame && storyFrameStyle !== 'none' && (
+      {/* Configurable Outer Story Frame (hidden in Full-Frame mode) */}
+      {!isFullFrame && visibility.frame && storyFrameStyle !== 'none' && (
         <>
           <div
             className="pointer-events-none absolute inset-[4%] rounded-[14px]"
@@ -390,6 +432,244 @@ export const StorySlideCard: React.FC<StorySlideCardProps> = ({
           ) : (
             renderFallbackArt()
           )}
+        </div>
+      ) : isFullFrame ? (
+        <div className="relative h-full w-full overflow-hidden">
+          {/* Edge-to-Edge Full-Bleed Product Photo */}
+          {visibility.photo && (
+            <div className="absolute inset-0">
+              {slideImageUrl && !imgError ? (
+                <>
+                  <img
+                    src={slideImageUrl}
+                    alt={product.name || 'تصویر محصول'}
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgError(true)}
+                    className="h-full w-full object-cover transition-transform duration-150"
+                    style={imgStyle}
+                  />
+                  {renderPhotoOverlays()}
+                </>
+              ) : (
+                renderFallbackArt()
+              )}
+            </div>
+          )}
+
+          {/* Smooth Dark Bottom Gradient Shadow for Crisp Legibility */}
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%]"
+            style={{
+              background:
+                'linear-gradient(to top, rgba(16, 7, 11, 0.90) 0%, rgba(16, 7, 11, 0.66) 36%, rgba(16, 7, 11, 0.24) 68%, rgba(16, 7, 11, 0) 100%)',
+            }}
+          />
+
+          {/* Bottom Overlaid Content over Shadow */}
+          <div
+            className={`relative z-10 flex h-full w-full flex-col justify-end text-center text-white ${
+              compact ? 'px-[7.5%] pb-[7.5%] pt-[12%]' : 'px-[8%] pb-[8%] pt-[12%]'
+            }`}
+          >
+            {/* FULL-FRAME SLIDE 1 */}
+            {slideNumber === 1 && (
+              <div className="flex w-full flex-col items-center">
+                {visibility.text && (
+                  <h3
+                    className={`leading-[1.28] text-balance text-white ${
+                      isBold
+                        ? 'font-display-fa text-[24px] sm:text-[28px]'
+                        : 'text-[19px] font-extrabold sm:text-[22px]'
+                    } ${product.name.trim() ? '' : 'opacity-65'}`}
+                    style={{
+                      textShadow:
+                        '0 3px 16px rgba(0, 0, 0, 0.82), 0 1px 4px rgba(0, 0, 0, 0.65)',
+                    }}
+                  >
+                    {product.name.trim() || 'نام شیرینی یا محصول'}
+                  </h3>
+                )}
+                {renderFullFrameBrandLockup()}
+              </div>
+            )}
+
+            {/* FULL-FRAME SLIDE 2 */}
+            {slideNumber === 2 && (
+              <div className="flex w-full flex-col items-center gap-2">
+                {visibility.text && (
+                  <div className="w-full text-center">
+                    <h3
+                      className={`line-clamp-2 text-[15px] font-extrabold leading-snug text-white text-balance sm:text-[17px] ${
+                        product.name.trim() ? '' : 'opacity-65'
+                      }`}
+                      style={{ textShadow: '0 2px 12px rgba(0, 0, 0, 0.8)' }}
+                    >
+                      {product.name.trim() || 'نام شیرینی یا محصول'}
+                    </h3>
+                    {product.unitLabel && (
+                      <p
+                        className="mt-0.5 text-[10px] font-semibold text-white/85 sm:text-[10.5px]"
+                        style={{ textShadow: '0 1px 6px rgba(0, 0, 0, 0.75)' }}
+                      >
+                        {product.unitLabel}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {visibility.priceOrButton && (
+                  <div
+                    className="flex w-full flex-col items-center justify-center rounded-[14px] px-3.5 py-2.5 text-center backdrop-blur-[4px]"
+                    style={{
+                      backgroundColor: 'rgba(18, 7, 12, 0.58)',
+                      border: '1px solid rgba(244, 212, 132, 0.48)',
+                    }}
+                  >
+                    {discountPct && (
+                      <span className="text-[10px] font-bold text-[#F4D484]">
+                        قیمت با {toPersianDigits(discountPct)}٪ تخفیف
+                      </span>
+                    )}
+                    {discountPct && product.originalPrice && (
+                      <span className="tabular-fa text-[10.5px] font-medium text-white/70 line-through">
+                        {formatToman(product.originalPrice)} تومان
+                      </span>
+                    )}
+                    <div
+                      className={`tabular-fa leading-none tracking-tight text-white ${
+                        isBold
+                          ? 'font-display-fa text-[32px] sm:text-[36px]'
+                          : 'text-[26px] font-black sm:text-[31px]'
+                      } ${product.price.trim() ? '' : 'opacity-50'}`}
+                      style={{ textShadow: '0 2px 10px rgba(0,0,0,0.65)' }}
+                    >
+                      {product.price.trim() ? formatToman(product.price) : '—'}
+                    </div>
+                    <span className="mt-0.5 text-[10.5px] font-bold text-[#F4D484]">
+                      تومان
+                    </span>
+                    {product.priceNote.trim() && (
+                      <p className="mt-1 line-clamp-1 text-[9px] text-white/80">
+                        {product.priceNote}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {visibility.priceOrButton && validSpecs.length > 0 && (
+                  <div className="w-full rounded-[10px] bg-black/40 px-2.5 py-1 backdrop-blur-[2px]">
+                    {validSpecs.map((spec) => (
+                      <div
+                        key={spec.id}
+                        className="flex items-center justify-between gap-2 border-t border-white/15 py-0.5 text-[9px] first:border-t-0"
+                      >
+                        <span className="shrink-0 font-medium text-white/75">
+                          {spec.label || 'ویژگی'}
+                        </span>
+                        <span className="tabular-fa truncate text-left font-bold text-white">
+                          {spec.value || '—'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {renderFullFrameBrandLockup()}
+              </div>
+            )}
+
+            {/* FULL-FRAME SLIDE 3 */}
+            {slideNumber === 3 && (
+              <div className="flex w-full flex-col items-center gap-2.5">
+                {visibility.text && (
+                  <div className="w-full px-1 text-center">
+                    <h3
+                      className={`leading-[1.3] text-balance text-white ${
+                        isBold
+                          ? 'font-display-fa text-[21px] sm:text-[24px]'
+                          : 'text-[16.5px] font-extrabold sm:text-[18.5px]'
+                      } ${product.ctaHeadline.trim() ? '' : 'opacity-65'}`}
+                      style={{ textShadow: '0 2px 14px rgba(0, 0, 0, 0.8)' }}
+                    >
+                      {product.ctaHeadline.trim() || 'تیتر دعوت به سفارش'}
+                    </h3>
+                    {product.ctaSubtext.trim() && (
+                      <p
+                        className="mt-1 line-clamp-2 text-[9.5px] leading-relaxed text-white/85 sm:text-[10.5px]"
+                        style={{ textShadow: '0 1px 6px rgba(0, 0, 0, 0.75)' }}
+                      >
+                        {product.ctaSubtext}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {visibility.priceOrButton && (
+                  <div className="w-full">
+                    {safeBuyUrl ? (
+                      <a
+                        href={safeBuyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="flex w-full items-center justify-center gap-2 rounded-[12px] px-4 py-2.5 text-center shadow-lg transition-opacity hover:opacity-90"
+                        style={{
+                          backgroundColor: theme.accent,
+                          color: theme.accentText,
+                        }}
+                      >
+                        <ExternalLink className="h-4 w-4 shrink-0" />
+                        <span className="truncate text-[12.5px] font-extrabold sm:text-[13.5px]">
+                          {product.linkStickerLabel || 'سفارش آنلاین'}
+                        </span>
+                      </a>
+                    ) : (
+                      <div
+                        className="flex w-full items-center justify-center gap-2 rounded-[12px] px-4 py-2.5 text-center shadow-lg"
+                        style={{
+                          backgroundColor: theme.accent,
+                          color: theme.accentText,
+                        }}
+                      >
+                        <ExternalLink className="h-4 w-4 shrink-0" />
+                        <span className="truncate text-[12.5px] font-extrabold sm:text-[13.5px]">
+                          {product.linkStickerLabel || 'سفارش آنلاین'}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {visibility.priceOrButton && product.showQrCode && (
+                  <div className="flex w-full items-center justify-between gap-2.5 rounded-[12px] border border-white/25 bg-black/55 p-2 backdrop-blur-[4px]">
+                    <div className="min-w-0 flex-1 text-right">
+                      <p className="text-[9.5px] font-bold text-white sm:text-[10px]">
+                        اسکن سریع برای سفارش
+                      </p>
+                      {product.deliveryNote.trim() && (
+                        <p className="mt-0.5 line-clamp-2 text-[8.5px] leading-relaxed text-white/80">
+                          {product.deliveryNote}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-[8px] bg-white p-1">
+                      {qrDataUrl ? (
+                        <img
+                          src={qrDataUrl}
+                          alt="کد QR لینک خرید"
+                          className="h-full w-full object-contain"
+                        />
+                      ) : (
+                        <div className="h-full w-full rounded bg-stone-200" />
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {renderFullFrameBrandLockup()}
+              </div>
+            )}
+          </div>
         </div>
       ) : (
         <div
@@ -708,12 +988,14 @@ export const StorySlideCard: React.FC<StorySlideCardProps> = ({
         </div>
       )}
 
-      {/* Decorative Graphical Stickers Layer (Emerald Stone & Bread/Coffee Elements) */}
+      {/* Decorative Graphical Stickers Layer (Yas Brand Emblems & Pastry/Bread Elements) */}
       <SlideStickersOverlay
         stickers={product.stickers ?? []}
         slideNumber={slideNumber}
         visible={visibility.stickers}
         compact={compact}
+        customLogoUrl={product.brandLogoUrl}
+        customVectorSvg={product.brandLogoVectorSvg}
       />
     </div>
   );
