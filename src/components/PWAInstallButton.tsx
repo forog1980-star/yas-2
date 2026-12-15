@@ -91,7 +91,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                     نصب اپلیکیشن شیرینی یاس
                   </h2>
                   <p className="text-[11px] text-white/80">
-                    اجرای تمام‌صفحه روی آیفون، اندروید و دسکتاپ
+                    اجرای تمام‌صفحه روی موبایل و سیستم (کامپیوتر، آیفون و اندروید)
                   </p>
                 </div>
               </div>
@@ -228,32 +228,32 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
               ) : (
                 <div className="space-y-2.5 rounded-xl border border-[#E6D5C8] bg-[#FAF6F1] p-3.5">
                   <p className="font-bold text-[#8C2D52]">
-                    نصب روی اندروید (Chrome) و کامپیوتر:
+                    نصب روی سیستم (ویندوز و مک) و گوشی اندروید:
                   </p>
                   <ol className="list-decimal space-y-1.5 pr-4 text-[#4A2535]">
                     <li>
-                      برنامه را در مرورگر <strong>Google Chrome</strong> باز کنید.
-                    </li>
-                    <li>
-                      در گوشی، روی منوی سه‌نقطه (⋮) بالا بزنید و گزینه{' '}
-                      <strong className="text-[#8C2D52]">
-                        Install app / Add to Home screen
-                      </strong>{' '}
-                      را انتخاب کنید.
+                      برنامه را در مرورگر <strong>Google Chrome</strong> یا <strong>Microsoft Edge</strong> باز کنید.
                     </li>
                     <li>
                       در کامپیوتر، روی آیکون{' '}
                       <span className="inline-flex items-center gap-0.5 font-bold text-[#8C2D52]">
                         <Download className="inline h-3.5 w-3.5" /> نصب
                       </span>{' '}
-                      در سمت راست نوار آدرس کروم کلیک کنید.
+                      در سمت راست نوار آدرس (یا منوی مرورگر ← <strong>Install app</strong>) کلیک کنید تا نرم‌افزار روی سیستم نصب شود.
+                    </li>
+                    <li>
+                      در گوشی اندروید، روی منوی سه‌نقطه (⋮) بالا بزنید و گزینه{' '}
+                      <strong className="text-[#8C2D52]">
+                        Install app / Add to Home screen
+                      </strong>{' '}
+                      را انتخاب کنید.
                     </li>
                   </ol>
                 </div>
               )}
 
               <p className="text-[11px] text-[#856371]">
-                پس از نصب، آیکون «شیرینی یاس» روی صفحه اصلی گوشی اضافه می‌شود و برنامه به‌صورت تمام‌صفحه و بدون نوار مرورگر (و حتی در حالت آفلاین) اجرا می‌گردد.
+                پس از نصب، آیکون «شیرینی یاس» روی صفحه اصلی گوشی یا دسکتاپ سیستم اضافه می‌شود و برنامه به‌صورت مستقل و تمام‌صفحه (با اینترنت و حتی در حالت آفلاین) اجرا می‌گردد.
               </p>
 
               <button
