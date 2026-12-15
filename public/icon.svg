@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E5D4A"/>
+      <stop offset="100%" stop-color="#113B2E"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E5C87B"/>
+      <stop offset="50%" stop-color="#C9A24B"/>
+      <stop offset="100%" stop-color="#9A7228"/>
+    </linearGradient>
+    <linearGradient id="gemTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A7F3D0"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <linearGradient id="gemMid" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="28" y="28" width="456" height="456" rx="90" fill="none" stroke="url(#gold)" stroke-width="5" opacity="0.55"/>
+  <g transform="translate(256, 256)">
+    <!-- Outer Octagonal Emerald Cut Gem -->
+    <polygon points="-86,-132 86,-132 132,-86 132,86 86,132 -86,132 -132,86 -132,-86" fill="url(#gemMid)" stroke="url(#gold)" stroke-width="8" stroke-linejoin="round"/>
+    <!-- Top Facet -->
+    <polygon points="-86,-132 86,-132 54,-82 -54,-82" fill="url(#gemTop)" opacity="0.92"/>
+    <!-- Left Facet -->
+    <polygon points="-132,-86 -86,-132 -54,-82 -82,-54 -82,54 -132,86" fill="#34D399" opacity="0.52"/>
+    <!-- Right Facet -->
+    <polygon points="132,-86 86,-132 54,-82 82,-54 82,54 132,86" fill="#065F46" opacity="0.72"/>
+    <!-- Bottom Facet -->
+    <polygon points="-86,132 86,132 54,82 -54,82" fill="#064E3B" opacity="0.88"/>
+    <!-- Center Table Facet -->
+    <polygon points="-54,-82 54,-82 82,-54 82,54 54,82 -54,82 -82,54 -82,-54" fill="#10B981" stroke="#A7F3D0" stroke-width="3" opacity="0.85"/>
+    <!-- Specular Shine -->
+    <polygon points="-44,-66 28,-66 -44,12" fill="#FFFFFF" opacity="0.28"/>
+    <!-- Top Sparkle -->
+    <path d="M 88 -116 L 94 -98 L 112 -92 L 94 -86 L 88 -68 L 82 -86 L 64 -92 L 82 -98 Z" fill="#FDE68A"/>
+  </g>
+</svg>
